@@ -75,6 +75,7 @@ button, input { font-family: inherit; }
 .wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 h1, h2 { text-wrap: balance; }
 .num { font-variant-numeric: tabular-nums; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Header band */
 .band { background: var(--band); color: var(--band-fg); }
@@ -228,10 +229,38 @@ h1, h2 { text-wrap: balance; }
 .status[data-s="quote"] { background: var(--quote-bg); color: var(--quote-fg); border-color: var(--quote-bg); }
 
 /* Rail */
-.total-card { background: var(--band); color: var(--band-fg); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 4px; }
-.total-card .k { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--band-fg-2); }
-.total-card .v { font-family: var(--f-display); font-size: clamp(30px, 4vw, 38px); line-height: 1.1; overflow-wrap: anywhere; }
-.total-card .s { font-size: 13px; color: var(--band-fg-2); }
+.rail-sticky { display: flex; flex-direction: column; gap: 16px; }
+/* Side-by-side layout: the summary follows you down the page */
+@media (min-width: 960px) {
+  .rail { align-self: stretch; }
+  .rail-sticky { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
+.total-card { border-radius: 14px; overflow: hidden; border: 1px solid var(--band); background: var(--surface); flex-shrink: 0; }
+.total-toggle { width: 100%; border: none; background: var(--band); color: var(--band-fg); padding: 22px; display: flex; flex-direction: column; gap: 4px; text-align: left; cursor: pointer; font-family: inherit; }
+.total-toggle .k { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--band-fg-2); }
+.total-toggle .v { font-family: var(--f-display); font-size: clamp(30px, 4vw, 38px); line-height: 1.1; overflow-wrap: anywhere; }
+.total-toggle .s { font-size: 13px; color: var(--band-fg-2); }
+.tt-more { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--band-fg); }
+.tt-more svg { transition: transform .2s; }
+.total-toggle[aria-expanded="true"] .tt-more svg { transform: rotate(180deg); }
+.total-toggle:hover .tt-more span { text-decoration: underline; }
+.breakdown { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
+.breakdown .small { padding: 4px 4px 0; }
+.mix-row { width: 100%; border: none; background: transparent; color: var(--fg); padding: 8px 6px; border-radius: 8px; cursor: pointer; font-family: inherit; text-align: left; }
+.mix-row:hover { background: var(--surface-2); }
+.mix-row[data-zero="true"] { color: var(--fg-3); }
+.mx-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.mx-name .d { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.mx-val { white-space: nowrap; }
+.mx-val .pct { display: inline-block; min-width: 38px; text-align: right; color: var(--fg-3); font-size: 12px; }
+/* Phones and narrow windows: a slim total bar pinned to the bottom */
+.mobile-total { display: none; }
+@media (max-width: 959px) {
+  .mobile-total.on { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; align-items: center; justify-content: space-between; gap: 12px; padding: 12px max(16px, env(safe-area-inset-left, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)); border: none; background: var(--band); color: var(--band-fg); font-family: inherit; cursor: pointer; box-shadow: 0 -6px 20px rgba(0,0,0,.15); }
+  .mobile-total .mt-k { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--band-fg-2); }
+  .mobile-total b { font-family: var(--f-display); font-weight: 400; font-size: 20px; margin-left: 8px; }
+  .mobile-total .mt-go { font-size: 13px; font-weight: 700; white-space: nowrap; }
+}
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
 .card h2 { margin: 0; font-size: 15px; }
 .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -242,11 +271,66 @@ h1, h2 { text-wrap: balance; }
 .legend span { display: flex; align-items: center; gap: 8px; }
 .legend .d { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .small { margin: 0; font-size: 12px; line-height: 1.55; color: var(--fg-3); }
-.mix { display: flex; flex-direction: column; gap: 10px; }
-.mix-row { display: flex; flex-direction: column; gap: 4px; }
-.mix-row .top-row { display: flex; justify-content: space-between; font-size: 13px; gap: 8px; }
-.mix-row .mini { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-.mix-row .mini i { display: block; height: 100%; border-radius: 999px; transition: width .3s; }
+.mix { display: flex; flex-direction: column; gap: 2px; }
+.mix-row { display: flex; flex-direction: column; gap: 5px; }
+.mix-row .top-row { display: flex; justify-content: space-between; font-size: 13px; gap: 8px; width: 100%; }
+.mix-row .mini, .sum-bar { display: block; width: 100%; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.mix-row .mini i, .sum-bar i { display: block; height: 100%; border-radius: 999px; transition: width .3s; }
+.cats-list { display: flex; flex-direction: column; gap: 12px; }
+.cats > .card { margin-top: 12px; }
+
+/* Summary: a clean, printable budget list */
+.summary { display: flex; flex-direction: column; gap: 16px; padding-block: 24px 48px; }
+.sum-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
+.sum-actions .right { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+.sum-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-2); cursor: pointer; }
+.sum-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.sum-sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: clamp(18px, 4vw, 36px); display: flex; flex-direction: column; gap: 26px; }
+.sum-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px 28px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 2px solid var(--fg); }
+.sum-head h1 { margin: 4px 0 6px; font-family: var(--f-display); font-weight: 400; font-size: clamp(26px, 4vw, 34px); line-height: 1.1; overflow-wrap: anywhere; }
+.sum-meta { margin: 0; font-size: 13px; color: var(--fg-2); }
+.sum-total { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.sum-total .k { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-3); font-weight: 700; }
+.sum-total .v { font-family: var(--f-display); font-size: clamp(28px, 4vw, 36px); line-height: 1.1; }
+.sum-total .s { font-size: 13px; color: var(--fg-2); }
+.sum-sheet h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-3); }
+.sum-scroll { overflow-x: auto; }
+.sum-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.sum-table th, .sum-table td { padding: 8px 10px; border-bottom: 1px solid var(--line-2); text-align: right; vertical-align: middle; }
+.sum-table th[scope="row"], .sum-table td.l, .sum-table thead th:first-child { text-align: left; }
+.sum-table thead th { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-3); font-weight: 700; border-bottom: 1px solid var(--line); }
+.sum-table th[scope="row"] { font-weight: 500; }
+.sum-table .d { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+.sum-glance { min-width: 460px; }
+.sum-glance td.barcell { width: 32%; }
+.sum-lines { min-width: 600px; }
+.sum-lines tr.sum-cat th, .sum-lines tr.sum-cat td { background: var(--surface-2); font-weight: 700; border-top: 10px solid var(--surface); }
+.sum-table .muted { color: var(--fg-3); }
+.sum-table tr.sum-grand th, .sum-table tr.sum-grand td { font-weight: 700; font-size: 15px; border-top: 2px solid var(--fg); border-bottom: none; }
+.st { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+.st i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--sage); }
+.st[data-s="est"] i { background: var(--est-bd); border-color: var(--est-bd); }
+.st[data-s="quote"] i { background: var(--quote-bg); border-color: var(--quote-bg); }
+.sum-foot { margin: 0; font-size: 12px; line-height: 1.6; color: var(--fg-3); }
+
+@media print {
+  :root:root:root {
+    --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #EEF0E6; --fg: #2E350F; --fg-2: #4A503A; --fg-3: #5F644D;
+    --line: rgba(46,53,15,0.2); --line-2: rgba(46,53,15,0.12); --sage: #B7BDA4; --est-bd: #D9A441; --quote-bg: #306739; color-scheme: light;
+  }
+  @page { margin: 14mm 12mm; }
+  body { background: #fff; font-size: 11pt; }
+  body.has-budget > header, body.has-budget #budgetView, body.has-budget #compareView, body.has-budget #startView, body.has-budget #loadingView, .sum-actions, .mobile-total { display: none !important; }
+  body.has-budget #summaryView { display: flex !important; padding: 0; }
+  .wrap { max-width: none; padding: 0; }
+  .sum-sheet { border: none; padding: 0; border-radius: 0; gap: 18px; }
+  .sum-scroll { overflow: visible; }
+  .sum-glance, .sum-lines { min-width: 0; font-size: 10pt; }
+  .sum-table th, .sum-table td { padding: 5px 8px; }
+  .sum-table tr, .sum-head { break-inside: avoid; }
+  .sum-lines tr.sum-cat { break-after: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
 .btn-ghost { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg-2); font-size: 13px; cursor: pointer; }
 .btn-ghost:hover { border-color: var(--sage); color: var(--fg); }
 .confirm { display: flex; flex-direction: column; gap: 10px; }
@@ -340,6 +424,7 @@ h1, h2 { text-wrap: balance; }
       <div class="bb-actions">
         <button type="button" class="btn-line" id="newBudgetBtn">+ Another budget</button>
         <button type="button" class="btn-line" id="compareBtn" hidden>Compare budgets</button>
+        <button type="button" class="btn-line" id="summaryBtn">Summary and print</button>
       </div>
       <div class="newpanel" id="newPanel" hidden>
         <p>Comparing properties or layouts? Start a second budget. It gets its own private link, and this one stays as it is.</p>
@@ -364,13 +449,35 @@ h1, h2 { text-wrap: balance; }
     <div class="notice"><strong>Planning tool only.</strong> Ranges are general guidance, not quotes or forecasts. Your costs depend on your land, market and vendors. Confirm every line with local contractors and your own consultants.</div>
 
     <div class="grid">
-      <div class="cats" id="cats"></div>
+      <div class="cats">
+        <div class="cats-list" id="cats"></div>
+        <div class="card">
+          <h2>Start over</h2>
+          <div id="resetIdle"><button type="button" class="btn-ghost" id="resetBtn">Clear all my entries</button></div>
+          <div class="confirm" id="resetConfirm" hidden>
+            <p class="small">This clears every cost and status in this budget. It can't be undone.</p>
+            <div class="confirm-row">
+              <button type="button" class="btn-danger" id="resetYes">Yes, clear everything</button>
+              <button type="button" class="btn-ghost" id="resetNo">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <aside class="rail" aria-label="Budget summary">
-        <div class="total-card">
-          <span class="k">Total project budget</span>
-          <span class="v num" id="total">$0</span>
-          <span class="s num" id="perUnit"></span>
+       <div class="rail-sticky">
+        <div class="total-card" id="totalCard">
+          <button type="button" class="total-toggle" id="totalToggle" aria-expanded="false" aria-controls="breakdown">
+            <span class="k">Total project budget</span>
+            <span class="v num" id="total">$0</span>
+            <span class="s num" id="perUnit"></span>
+            <span class="tt-more"><span id="ttLabel">Show breakdown</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="breakdown" id="breakdown" hidden>
+            <p class="small" id="mixEmpty">Start filling in lines and your breakdown by category will appear here.</p>
+            <div class="mix" id="mix"></div>
+            <p class="small">Select a category to jump to it.</p>
+          </div>
         </div>
 
         <div class="card">
@@ -383,24 +490,7 @@ h1, h2 { text-wrap: balance; }
           </div>
           <p class="small"><b>Ballpark</b> means your own best guess. <b>Vendor quote</b> means a contractor or supplier gave you a price in writing. Lenders trust budgets backed by vendor quotes, so aim to turn every line green before you apply.</p>
         </div>
-
-        <div class="card">
-          <h2>Where the money goes</h2>
-          <p class="small" id="mixEmpty">Start filling in lines and your breakdown will appear here.</p>
-          <div class="mix" id="mix"></div>
-        </div>
-
-        <div class="card">
-          <h2>Start over</h2>
-          <div id="resetIdle"><button type="button" class="btn-ghost" id="resetBtn">Clear all my entries</button></div>
-          <div class="confirm" id="resetConfirm" hidden>
-            <p class="small">This clears every cost and status in this budget. It can't be undone.</p>
-            <div class="confirm-row">
-              <button type="button" class="btn-danger" id="resetYes">Yes, clear everything</button>
-              <button type="button" class="btn-ghost" id="resetNo">Cancel</button>
-            </div>
-          </div>
-        </div>
+       </div>
       </aside>
     </div>
   </section>
@@ -421,7 +511,57 @@ h1, h2 { text-wrap: balance; }
     </div>
     <p class="cmp-note">Only budgets opened on this device are listed. To add another, open its link here.</p>
   </section>
+
+  <!-- Printable summary -->
+  <section class="wrap summary" id="summaryView" hidden aria-labelledby="sumTitle">
+    <div class="sum-actions">
+      <button type="button" class="btn-ghost" id="sumBack">← Back to my budget</button>
+      <div class="right">
+        <label class="sum-check"><input type="checkbox" id="sumHideEmpty"> Hide lines with no cost yet</label>
+        <button type="button" class="btn-primary" id="sumPrint">Print or save as PDF</button>
+      </div>
+    </div>
+    <article class="sum-sheet">
+      <header class="sum-head">
+        <div>
+          <p class="eyebrow">Project budget summary</p>
+          <h1 id="sumTitle">Project budget</h1>
+          <p class="sum-meta" id="sumMeta"></p>
+        </div>
+        <div class="sum-total">
+          <span class="k">Total project budget</span>
+          <span class="v num" id="sumTotal">$0</span>
+          <span class="s num" id="sumPer"></span>
+          <span class="s num" id="sumConf"></span>
+        </div>
+      </header>
+      <section>
+        <h2>By category</h2>
+        <div class="sum-scroll">
+          <table class="sum-table sum-glance">
+            <thead><tr><th scope="col">Category</th><th scope="col">Amount</th><th scope="col">Share</th><th scope="col"><span class="visually-hidden">Share of total</span></th></tr></thead>
+            <tbody id="sumGlance"></tbody>
+          </table>
+        </div>
+      </section>
+      <section>
+        <h2>Line items</h2>
+        <div class="sum-scroll">
+          <table class="sum-table sum-lines">
+            <thead><tr><th scope="col">Item</th><th scope="col">Cost each</th><th scope="col">Qty</th><th scope="col">Total</th><th scope="col">Status</th></tr></thead>
+            <tbody id="sumLines"></tbody>
+          </table>
+        </div>
+      </section>
+      <p class="sum-foot">Planning tool only. Figures are the owner's own entries, not quotes or forecasts. Confirm every cost with local contractors and vendors, and review with your lender and your own legal and financial advisors.</p>
+    </article>
+  </section>
 </main>
+
+<button type="button" class="mobile-total" id="mobileTotal" aria-label="Show budget breakdown">
+  <span><span class="mt-k">Total</span><b class="num" id="mTotal">$0</b></span>
+  <span class="mt-go">See breakdown ↓</span>
+</button>
 
 <script>
 (function () {
@@ -662,11 +802,12 @@ h1, h2 { text-wrap: balance; }
     }).join('');
     $('cats').innerHTML = html;
     $('mix').innerHTML = CATS.map(c => `
-      <div class="mix-row">
-        <div class="top-row"><span>${esc(c.name)}</span><span class="num" id="mp-${c.id}">0%</span></div>
-        <div class="mini" aria-hidden="true"><i id="mb-${c.id}" style="background:${c.color};width:0%"></i></div>
-      </div>`).join('');
+      <button type="button" class="mix-row" data-jump="${c.id}" id="mr-${c.id}">
+        <span class="top-row"><span class="mx-name"><i class="d" aria-hidden="true" style="background:${c.color}"></i>${esc(c.name)}</span><span class="mx-val num"><b id="ma-${c.id}">$0</b> <span class="pct" id="mp-${c.id}">0%</span></span></span>
+        <span class="mini" aria-hidden="true"><i id="mb-${c.id}" style="background:${c.color};width:0%"></i></span>
+      </button>`).join('');
   }
+  const pctText = (p) => p > 0 && p < 1 ? '<1%' : Math.round(p) + '%';
 
 
   // ---- Recalculate everything that depends on values ----
@@ -700,13 +841,92 @@ h1, h2 { text-wrap: balance; }
     $('nQ').textContent = nQ; $('nE').textContent = nE; $('nN').textContent = nN;
     $('barQ').style.width = (nQ / n * 100) + '%';
     $('barE').style.width = (nE / n * 100) + '%';
+    $('mTotal').textContent = fmt(t.total);
     $('mixEmpty').hidden = t.total > 0;
     CATS.forEach(c => {
       const p = t.total ? t.subs[c.id] / t.total * 100 : 0;
-      $('mp-' + c.id).textContent = Math.round(p) + '%';
+      $('ma-' + c.id).textContent = fmt(t.subs[c.id]);
+      $('mp-' + c.id).textContent = pctText(p);
       $('mb-' + c.id).style.width = p + '%';
+      $('mr-' + c.id).dataset.zero = String(!t.subs[c.id]);
     });
   }
+
+  // ---- Total card: click to see the category breakdown ----
+  let bdOpen = false;
+  try { bdOpen = localStorage.getItem('ferncrest-budget-bd') === '1'; } catch (e) {}
+  function setBreakdown(open) {
+    bdOpen = open;
+    $('breakdown').hidden = !open;
+    $('totalToggle').setAttribute('aria-expanded', String(open));
+    $('ttLabel').textContent = open ? 'Hide breakdown' : 'Show breakdown';
+    try { localStorage.setItem('ferncrest-budget-bd', open ? '1' : '0'); } catch (e) {}
+  }
+  setBreakdown(bdOpen);
+  $('totalToggle').addEventListener('click', () => setBreakdown(!bdOpen));
+  $('mix').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-jump]');
+    if (!b) return;
+    const id = b.dataset.jump;
+    if (!state.open[id]) $('cats').querySelector(`[data-toggle="${id}"]`).click();
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('cats').querySelector(`[data-cat="${id}"]`).scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  });
+
+  // ---- Narrow screens: pinned total bar while the summary card is off screen ----
+  let totalInView = true;
+  function syncMobileBar() { $('mobileTotal').classList.toggle('on', !$('budgetView').hidden && !totalInView); }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => { totalInView = es[0].isIntersecting; syncMobileBar(); }).observe($('totalCard'));
+  }
+  $('mobileTotal').addEventListener('click', () => {
+    setBreakdown(true);
+    $('totalCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // ---- Printable summary ----
+  function renderSummary() {
+    const t = totalsOf(state);
+    const hideEmpty = $('sumHideEmpty').checked;
+    $('sumTitle').textContent = state.prop || 'Project budget';
+    const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    $('sumMeta').textContent = [state.name ? 'Prepared by ' + state.name : '', date,
+      t.units ? t.units + ' units (' + t.domes + ' domes, ' + t.cabins + ' cabins)' : ''].filter(Boolean).join(' · ');
+    $('sumTotal').textContent = fmt(t.total);
+    $('sumPer').textContent = t.units && t.total ? fmt(t.total / t.units) + ' per unit' : '';
+    let nQ = 0, nE = 0;
+    ALL.forEach(l => { const s = state.status[l.id]; if (s === 'quote') nQ++; else if (s === 'est') nE++; });
+    $('sumConf').textContent = nQ + ' of ' + ALL.length + ' lines backed by vendor quotes';
+    const share = (v) => t.total ? pctText(v / t.total * 100) : '–';
+    $('sumGlance').innerHTML = CATS.map(c => {
+      const v = t.subs[c.id], p = t.total ? v / t.total * 100 : 0;
+      return `<tr><th scope="row"><i class="d" style="background:${c.color}"></i>${esc(c.name)}</th><td${v ? '' : ' class="muted"'}>${v ? fmt(v) : '–'}</td><td class="muted">${share(v)}</td><td class="barcell"><span class="sum-bar"><i style="width:${p}%;background:${c.color}"></i></span></td></tr>`;
+    }).join('') + `<tr class="sum-grand"><th scope="row">Total</th><td>${fmt(t.total)}</td><td>${t.total ? '100%' : '–'}</td><td></td></tr>`;
+    $('sumLines').innerHTML = CATS.map(c => {
+      const rows = c.lines.filter(l => !hideEmpty || state.vals[l.id]).map(l => {
+        const v = state.vals[l.id] || 0, q = qtyOf(l), s = state.status[l.id] || 'none';
+        const perUnit = l.qty || l.basis === 'u';
+        return `<tr><th scope="row">${esc(l.name)}</th><td${v ? '' : ' class="muted"'}>${v ? fmt(v) : '–'}</td><td class="muted">${perUnit ? q : '1'}</td><td${v ? '' : ' class="muted"'}>${v ? fmt(t.lines[l.id]) : '–'}</td><td><span class="st" data-s="${s}"><i aria-hidden="true"></i>${STATUS[s]}</span></td></tr>`;
+      }).join('');
+      if (!rows) return '';
+      return `<tr class="sum-cat"><th scope="rowgroup" colspan="3" style="text-align:left"><i class="d" style="background:${c.color}"></i>${esc(c.name)}</th><td>${fmt(t.subs[c.id])}</td><td class="muted">${share(t.subs[c.id])}</td></tr>${rows}`;
+    }).join('') + `<tr class="sum-grand"><th scope="row" colspan="3" style="text-align:left">Total project budget</th><td>${fmt(t.total)}</td><td></td></tr>`;
+  }
+  function showSummary() {
+    flushSave();
+    renderSummary();
+    $('budgetView').hidden = true;
+    $('compareView').hidden = true;
+    $('summaryView').hidden = false;
+    syncMobileBar();
+    window.scrollTo(0, 0);
+  }
+  $('summaryBtn').addEventListener('click', showSummary);
+  $('sumBack').addEventListener('click', () => { $('summaryView').hidden = true; $('budgetView').hidden = false; syncMobileBar(); window.scrollTo(0, 0); });
+  $('sumHideEmpty').addEventListener('change', renderSummary);
+  $('sumPrint').addEventListener('click', () => window.print());
+  // Printing from the budget screen also prints the clean summary.
+  window.addEventListener('beforeprint', () => { if (document.body.classList.contains('has-budget')) renderSummary(); });
 
   // ---- Budget switcher ----
   function budgetIds() {
@@ -725,19 +945,25 @@ h1, h2 { text-wrap: balance; }
     $('loadingView').hidden = true;
     $('startView').hidden = true;
     $('compareView').hidden = true;
+    $('summaryView').hidden = true;
     $('budgetView').hidden = false;
+    document.body.classList.add('has-budget');
     $('shareBar').hidden = !(ENDPOINT && state.id);
     $('savedNote').hidden = false;
     setUrl();
     build();
     update();
     renderSwitcher();
+    syncMobileBar();
   }
   function showStart(msg) {
     $('loadingView').hidden = true;
     $('budgetView').hidden = true;
     $('compareView').hidden = true;
+    $('summaryView').hidden = true;
     $('startView').hidden = false;
+    document.body.classList.remove('has-budget');
+    syncMobileBar();
     if (msg) { $('startErr').textContent = msg; $('startErr').hidden = false; }
   }
 
@@ -915,12 +1141,13 @@ h1, h2 { text-wrap: balance; }
     $('cmpB').value = ids.find(id => id !== state.id) || state.id;
     $('budgetView').hidden = true;
     $('compareView').hidden = false;
+    syncMobileBar();
     renderCompare();
     window.scrollTo(0, 0);
   });
   $('cmpA').addEventListener('change', renderCompare);
   $('cmpB').addEventListener('change', renderCompare);
-  $('cmpBack').addEventListener('click', () => { $('compareView').hidden = true; $('budgetView').hidden = false; window.scrollTo(0, 0); });
+  $('cmpBack').addEventListener('click', () => { $('compareView').hidden = true; $('budgetView').hidden = false; syncMobileBar(); window.scrollTo(0, 0); });
 
   // ---- Budget interactions ----
   $('cats').addEventListener('click', (e) => {

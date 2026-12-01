@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferncrest Pro Forma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, confident, the lender-desk version of campferncrest.com
+   IDEA: a property's operating ledger, yearly and month by month
+   PICTURE: inputs first, then a results card with coverage chart and sensitivity grid
+   COLOUR and TYPE: Ferncrest cream, forest, sage; amber marks debt; Playfair Display + Inter to match the website
+   LAYOUT: forest header, full-width input bands (revenue, costs, financing), results card, annual table, monthly view, sensitivity grid */
+:root{color-scheme:light;
+--bg:light-dark(#FFF8E7,#151a08);--card:light-dark(#fffdf6,#1f2610);--ink:light-dark(#5A5A5A,#e9e2cd);--head:light-dark(#3D3D3D,#f3ecd8);
+--muted:light-dark(#707070,#b7bda4);--rule:light-dark(#e3dcc4,#3a4422);
+--forest:#2E350F;--mid:light-dark(#306739,#6fae79);--sage:#B7BDA4;--amber:light-dark(#9E6008,#e0a65a);
+--good:#DDE3CF;--warn:#F6DFB5;--bad:#F2CFC6;--hl:#EEF0E6}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:400;line-height:1.2;text-wrap:balance;margin:0;color:var(--head)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--forest)}
+header h1{font-size:clamp(28px,4vw,36px);color:#FFF8E7}
+header p{margin:8px 0 0;max-width:62ch;color:#d8dcc8;font-size:15px}
+.note{display:inline-block;margin-top:14px;font-size:13px;background:#FFF8E7;color:#2E350F;padding:4px 10px;border-radius:4px}
+.grid{display:block}
+#inputs details.grp{display:block}
+.bar0{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.bar0 button{min-height:36px;padding:0 14px}
+.cols{display:grid;gap:8px 32px;padding:4px 20px 18px}
+.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.cols3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.cols2,.cols3{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:12px;align-content:start}
+.col h3{display:flex;align-items:center;font:500 12px Inter,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:6px 0 0;padding-bottom:6px;border-bottom:1px solid light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1))}
+.blk .bl{font-size:14px;display:inline}
+.sumnote{font-size:12px;font-weight:400;color:var(--muted);margin-left:auto;margin-right:16px;text-align:right}
+@media(max-width:600px){.sumnote{display:none}}
+small.mo{color:var(--head);margin-top:2px}
+.f>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}.f>div:first-child small{width:100%}
+.blk{display:block}.blk .bl{font-size:14px}
+button.tip{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--muted);color:var(--muted);font:600 11px/1 Inter,sans-serif;cursor:help;position:relative;margin-left:6px;vertical-align:1px;flex:none}
+button.tip:hover,button.tip:focus-visible{border-color:var(--head);color:var(--head)}
+button.tip:focus-visible{outline:2px solid var(--mid);outline-offset:2px}
+button.tip:hover::after,button.tip:focus::after{content:attr(data-tip);position:absolute;left:-10px;bottom:calc(100% + 8px);width:max-content;max-width:min(280px,80vw);background:#2E350F;color:#FFF8E7;font:400 13px/1.45 Inter,sans-serif;padding:8px 10px;border-radius:6px;white-space:pre-line;z-index:30;text-transform:none;letter-spacing:0;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.col h3 button.tip:hover::after,.col h3 button.tip:focus::after{bottom:auto;top:calc(100% + 8px)}
+.res{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.res .rhead{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}.res .rhead h2{margin:0}
+.res .rhead small{width:100%}.seg{margin:0}.seg button{min-height:36px;padding:0 14px}
+.gate{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0 4px;font-size:14px;color:#d8dcc8}
+.gate[hidden]{display:none}
+.gate input{height:40px;border-radius:6px;border:1px solid #6b7350;background:#FFF8E7;color:#2E350F;font:16px Inter,sans-serif;padding:0 10px;width:220px;max-width:100%}
+.gate button{min-height:40px;background:#FFF8E7;color:#2E350F;border-color:#FFF8E7}
+.gate .lnk{background:transparent;color:#FFF8E7;border:0;text-decoration:underline;padding:0 4px;letter-spacing:0;font-weight:500}
+#gerr{color:#f1d3b7;width:100%}
+.senswrap{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:16px}
+.h3{font-family:"Playfair Display",Georgia,serif;font-weight:400;font-size:20px;color:var(--head);margin:0}
+.sens th small{font-weight:400}
+@media(max-width:820px){.res{grid-template-columns:minmax(0,1fr)}}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+details.grp{background:var(--card);border:1px solid var(--rule);border-radius:10px;margin-bottom:12px}
+details.grp summary{cursor:pointer;padding:10px 16px;font-weight:500;font-size:15px;color:var(--head);list-style:none;display:flex;justify-content:space-between;min-height:48px;align-items:center}
+details.grp summary::-webkit-details-marker{display:none}
+details.grp.rev{background:#EEF0E6;border-color:#CDD2BE}
+details.grp.cost{background:#F8E6E1;border-color:#E6B9AE}
+details.grp.fin{background:#FAEFDB;border-color:#EBCF9E}
+details.grp.rev .in,details.grp.cost .in,details.grp.fin .in{background:#FFFDF9}
+details.grp summary::after{content:"+";font-size:20px;color:var(--muted)}details.grp[open] summary::after{content:"–"}
+.fields{padding:0 16px 14px;display:grid;gap:10px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px;align-items:center}
+.f label{font-size:14px}small{display:block;font-size:12px;color:var(--muted)}
+.in{display:flex;align-items:center;border:1px solid var(--rule);border-radius:6px;background:var(--bg);height:44px;padding:0 10px}
+.in span{color:var(--muted);font-size:14px;white-space:nowrap}
+.in input{width:100%;border:0;background:transparent;color:var(--head);font:16px Inter,sans-serif;text-align:right;padding:0 4px;outline:none}
+.in:focus-within{outline:2px solid var(--mid);outline-offset:1px}
+.occ.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.occ{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.seas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+@media(max-width:480px){.seas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.occ .in,.seas .in{padding:0 6px}.occ label,.seas label{font-size:13px;color:var(--muted);display:block;text-align:center}
+.seas small{text-align:center;margin-top:2px}
+#stot{margin-top:8px;font-size:13px;color:var(--head)}
+.in.calc{background:transparent;border-style:dashed;justify-content:flex-end;color:var(--head)}
+.open2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.in select{width:100%;border:0;background:transparent;color:var(--head);font:16px Inter,sans-serif;outline:none;height:100%}
+.f:has(.open2){grid-template-columns:minmax(0,1fr) 180px}
+.res{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+.k b{display:block;font-family:"Playfair Display",Georgia,serif;font-weight:400;color:var(--head);font-size:clamp(22px,2.6vw,26px);line-height:1.2;white-space:nowrap}
+.k span{font-size:12px;color:var(--muted)}
+.k.big b{font-size:clamp(28px,3.4vw,34px)}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;margin-top:4px;font-weight:500;color:var(--ink)!important}
+.fig{position:relative;min-height:240px;margin-top:18px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+h2{font-size:clamp(24px,2.6vw,30px);margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 16px;max-width:70ch;font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+thead th{font-size:13px;color:var(--muted);font-weight:500}
+tr.tot td{font-weight:600;color:var(--head);border-top:1px solid var(--head)}
+tr.hl td,tr.hl td:first-child{background:var(--hl)}tr.tot.hl td{color:var(--forest)}
+td.neg{color:var(--amber)}
+.sens td{text-align:center;font-weight:500}.sens td.plan{outline:2px solid var(--head);outline-offset:-2px}.sens th small{display:block;font-size:11px}.sens th{text-align:center}.sens td:first-child,.sens th:first-child{text-align:left}
+.g{background:var(--good)}.w{background:var(--warn)}.b{background:var(--bad)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{background:transparent;color:var(--ink);border-color:var(--rule)}
+.tabs button[aria-selected=true]{background:var(--forest);color:#FFF8E7;border-color:var(--forest)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+button{font:600 14px Inter,sans-serif;letter-spacing:.7px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--forest);background:var(--forest);color:#FFF8E7;cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border-color:var(--rule)}
+button:focus-visible{outline:2px solid var(--mid);outline-offset:2px}
+button[disabled]{opacity:.6;cursor:wait}
+#status{font-size:14px;color:var(--mid)}
+.export{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:20px}
+.export p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+details.nested{border-top:1px solid var(--rule);padding-top:8px}
+details.nested summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;list-style:none;color:var(--mid)}
+details.nested summary::-webkit-details-marker{display:none}
+details.nested summary::before{content:"+";margin-right:8px}details.nested[open] summary::before{content:"–"}
+tr.sm td{font-size:13px;color:var(--muted);padding-block:4px}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--rule)}
+@media(max-width:600px){.f{grid-template-columns:minmax(0,1fr) 120px}th,td{padding:8px}table{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:height .25s,y .25s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Glampground Pro Forma</h1>
+<p>A three-year projection for your glamping property. Enter your numbers below and the results and Excel download update as you go.</p>
+<div class="gate" id="gate"><label for="gname">Ferncrest franchisee? Enter your name to see our notes on each field.</label><input id="gname" autocomplete="name" placeholder="Your full name"><button type="button" id="gbtn">Show notes</button><span id="gerr" role="status" hidden></span></div>
+<div class="gate" id="gon" hidden><span id="gwho"></span><button type="button" class="lnk" id="gout">Hide franchisee notes</button></div>
+<span class="note">Only the royalty, brand fund, card fees and Ferncrest tech fee are filled in. Everything else is yours to enter.</span>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+<div class="bar0"><span>Your entries save in this browser.</span><button type="button" class="alt" id="clr">Clear all</button></div>
+<section id="inputs" aria-label="Assumptions"></section>
+<section class="res" aria-live="polite" aria-label="Results">
+<div class="rhead"><h2>Results</h2></div>
+<div class="kpis">
+<div class="k big"><b id="kD1">–</b><span>Debt coverage (DSCR), year 1</span><br><span id="kP1" class="pill"></span></div>
+<div class="k big"><b id="kDscr">–</b><span>Debt coverage (DSCR), year 3</span><br><span id="kPill" class="pill"></span></div>
+<div class="k"><b id="kCf1">–</b><span>Cash flow after debt, year 1</span></div>
+<div class="k"><b id="kNoi">–</b><span>Net operating income, year 3</span></div>
+<div class="k"><b id="kBe">–</b><span>Break-even occupancy, year 3</span></div>
+<div class="k"><b id="kWc">–</b><span id="kWcL">Working capital reserve</span></div>
+</div>
+<div><div class="fig" id="fig" style="margin-top:0"><svg id="chart" role="img" aria-label="Net operating income versus annual debt service by year"></svg></div>
+<div class="legend"><span><i style="background:var(--mid)"></i>Net operating income</span><span><i style="background:var(--amber)"></i>Annual debt service</span></div></div>
+<div class="senswrap">
+<div class="rhead"><h3 class="h3">Sensitivity test</h3><div class="tabs seg" role="tablist" id="stabs"><button role="tab" id="st0" aria-selected="true">Year 1</button><button role="tab" id="st2">Year 3</button></div></div>
+<p class="sub" style="font-size:13px;margin:4px 0 10px">Lenders look at this to see how much room you have if occupancy or rates come in lower than planned. Green: 1.25x or better. Amber: 1.00x to 1.24x. Red: doesn't cover debt.</p>
+<div class="scroll"><table class="sens" id="sens"></table></div>
+</div>
+</section>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Three-year projection</h2>
+<p class="sub">Debt coverage is net operating income divided by debt service. The replacement reserve is taken out after that. Monthly statements are in the Excel download.</p>
+<div class="scroll"><table id="tbl"></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="export">
+<div><h2 style="font-size:24px">Excel download</h2>
+<p>Includes a 3-year summary, your assumptions, monthly statements for each year and the sensitivity test. It's all formulas, so you can keep editing in Excel. For Google Sheets, upload the file to Google Drive.</p></div>
+<div class="btns" style="margin:0"><button id="xl">Download Excel workbook</button><span id="status"></span></div>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+For planning only. Results depend on the numbers you enter and are not a forecast or guarantee of performance.
+</div></footer>
+
+<script>
+// ---------- Model and workbook (no page access; reusable on its own) ----------
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
+const YRS=3,ALOS=2.2;// average nights per stay, used to turn per-stay costs into per-night costs
+// Only brand terms and general settings are filled in. Everything property-specific starts blank.
+const D={om:5,oy:2027,units:0,a1:0,a2:0,a3:0,o1:0,o2:0,o3:0,anc:0,
+ m1:0,m2:0,m3:0,m4:0,m5:0,m6:0,m7:0,m8:0,m9:0,m10:0,m11:0,m12:0,
+ roy:7,brand:3,fees:3.5,rm1:0,rm2:0,rm3:0,util:0,mkt1:0,mkt2:0,mkt3:0,res:0,hk:0,lau:0,
+ sh:0,sw:0,ins:0,tax:0,tech:8400,acct:0,expg:3,cost:0,eq:0,rate:0,am:0,io:0};
+// Groups -> sections -> fields. Field: [key,label,unit,note,flag]. A section marked 'under' stacks under the one before it.
+const G=[
+ ['Revenue','rev',[
+  ['Timing and rates',[['OPEN'],['units','Units','#'],['ADR'],['anc','Add-on revenue','%','Hot tubs, firewood, packages, as a % of lodging revenue.']]],
+  ['Occupancy',[['OCC'],['MOCC']]]]],
+ ['Operating costs','cost',[
+  ['Scales with revenue',[['roy','Royalty','%'],['brand','Brand fund','%'],['fees','Card processing fees','%'],['RM'],['util','Utilities','%','Electric, water, propane, trash and internet.'],['MKT']]],
+  ['Set aside (below NOI)',[['res','Replacement reserve','%','Set aside for future dome, deck and equipment replacement. Not counted in NOI or debt coverage.']],'under'],
+  ['Per stay',[['hk','Housekeeping','$','Cleaner labor and supplies to turn over one stay.'],['lau','Laundry','$','Linens and towels for one stay.']]],
+  ['Fixed',[['STAFF'],['ins','Insurance','$','Get a quote from your insurance broker.','m'],['tax','Property tax','$','Depends on your county. Ask the assessor how the land and improvements will be taxed.','m'],['tech','Ferncrest tech fee','$','','m'],['acct','Accounting and professional fees','$','Bookkeeping, tax prep and legal.','m'],['expg','Annual cost increase','%','General inflation on costs each year.']],'under']]],
+ ['Financing','fin',[
+  ['Loan',[['cost','Total project cost','$','Use the total from the Budget Planner.'],['eq','Equity / down payment','%'],['rate','Interest rate','%','From your lender\'s term sheet.',0.25]]],
+  ['Terms',[['am','Amortization','yrs','From your lender\'s term sheet.'],['io','Interest-only period','mo','Months of interest-only payments after opening.']]]]]
+];
+const fieldsOf=g=>g[2].flatMap(c=>c[1]);
+// Seasonal shape used to spread a yearly average across months (relative, not a level)
+const SHAPE=[18,20,32,22,25,32,46,46,29,39,26,24];
+// Sensitivity: occupancy and rate changes relative to plan
+const SOCC=[-10,-5,0,5,10],SRATE=[-10,-5,0,5,10];
+function applyMul(v,om,rm){const o={...v};for(let j=1;j<=12;j++)o['m'+j]=v['m'+j]*om;o.o2=v.o2*om;o.o3=v.o3*om;o.a1=v.a1*rm;o.a2=v.a2*rm;o.a3=v.a3*rm;return o}
+const VARK=['roy','brand','fees','util'];
+const staffAnnual=v=>v.sh*52*v.sw;
+const fixedSum=v=>staffAnnual(v)+v.ins+v.tax+v.tech+v.acct;
+const ioPay=v=>v.cost*(1-v.eq/100)*v.rate/1200;
+const dsAt=(v,idx)=>idx<v.io?ioPay(v):pmt(v);
+function pmt(v){const loan=v.cost*(1-v.eq/100),r=v.rate/1200,n=v.am*12;if(loan<=0||n<=0)return 0;return r?loan*r/(1-(1+r)**-n):loan/n}
+const dim=(y,m)=>new Date(y,m+1,0).getDate();
+const y1avg=v=>DAYS.reduce((a,d,j)=>a+d*v['m'+(j+1)],0)/36500;
+function months(v,i,occOv,adrMul=1){
+ const g=(1+v.expg/100)**i,adr=v['a'+(i+1)]*adrMul,avg=y1avg(v);
+ const target=occOv!=null?occOv/100:i===0?avg:v['o'+(i+1)]/100,scale=avg>0?target/avg:0;
+ return MON.map((_,k)=>{const abs=(Math.round(v.om)||1)-1+i*12+k,cm=abs%12,cy=Math.round(v.oy)+Math.floor(abs/12),d=dim(cy,cm);
+  const occ=Math.min(1,Math.max(0,v['m'+(cm+1)]/100*scale)),nights=v.units*d*occ,lodg=nights*adr,addon=lodg*v.anc/100,rev=lodg+addon;
+  const o={d,cm,cy,label:MON[cm]+' '+cy,occ,nights,adr,lodg,addon,rev};VARK.forEach(k=>o[k]=rev*v[k]/100);
+  o.rm=rev*v['rm'+(i+1)]/100;o.mkt=rev*v['mkt'+(i+1)]/100;o.stays=nights/ALOS;o.night=o.stays*(v.hk+v.lau)*g;o.fixed=fixedSum(v)*g/12;
+  o.opex=VARK.reduce((a,k)=>a+o[k],0)+o.rm+o.mkt+o.night+o.fixed;
+  o.noi=rev-o.opex;o.reserve=rev*v.res/100;o.ds=dsAt(v,i*12+k);o.cf=o.noi-o.reserve-o.ds;return o});
+}
+const SUMK=['d','nights','stays','lodg','addon','rev',...VARK,'rm','mkt','night','fixed','opex','noi','reserve','ds','cf'];
+function total(ms,v){const t={};SUMK.forEach(k=>t[k]=ms.reduce((a,m)=>a+m[k],0));t.occ=v.units&&t.d?t.nights/(v.units*t.d):0;t.adr=ms[0].adr;
+ t.dscr=t.ds?t.noi/t.ds:Infinity;const eq=v.cost*v.eq/100;t.coc=eq?t.cf/eq:0;
+ t.opexPct=t.rev?t.opex/t.rev:0;t.opexExPct=t.rev?(t.opex-t.roy-t.brand)/t.rev:0;return t}
+function model(v){const M=[...Array(YRS).keys()].map(i=>months(v,i));let cum=0,low=0,lowAt=null;
+ M.forEach((ms,i)=>ms.forEach((m,j)=>{cum+=m.cf;m.cum=cum;if(cum<low){low=cum;lowAt=[i,j]}}));
+ return {M,Y:M.map(ms=>total(ms,v)),low,lowAt}}
+function breakeven(v){const L=YRS-1,g=(1+v.expg/100)**L,adr=v['a'+YRS],avail=v.units*365,
+ pct=(VARK.reduce((a,k)=>a+v[k],0)+v['rm'+YRS]+v['mkt'+YRS]+v.res)/100,
+ per=adr*(1+v.anc/100)*(1-pct)-(v.hk+v.lau)*g/ALOS;
+ const dsY=[...Array(12).keys()].reduce((a,k)=>a+dsAt(v,L*12+k),0);return per>0&&avail>0?(fixedSum(v)*g+dsY)/(per*avail):Infinity}
+
+async function buildWB(ExcelJS,v,fnotes){
+ const base=v,R=model(v),wb=new ExcelJS.Workbook();wb.creator='Ferncrest';wb.calcProperties.fullCalcOnLoad=true;
+ const F='Arial',FOREST='FF2E350F',CREAM='FFFFF8E7',INPUT='FFEEF0E4',BLUE='FF1F4E9A';
+ const MONEY='$#,##0;($#,##0)',RATE='$#,##0.00',PCT='0.0%',PCT2='0.00%',INT='#,##0';
+ const fill=argb=>({type:'pattern',pattern:'solid',fgColor:{argb}});
+ const band=(ws,row,n)=>{for(let c=1;c<=n;c++){const x=ws.getCell(row,c);x.fill=fill(FOREST);x.font={name:F,bold:true,color:{argb:CREAM}}}};
+ const title=(ws,t,s)=>{ws.getCell('A1').value=t;ws.getCell('A1').font={name:F,bold:true,size:14,color:{argb:FOREST}};if(s){ws.getCell('A2').value=s;ws.getCell('A2').font={name:F,italic:true,size:9,color:{argb:'FF6A6D5C'}}}};
+ const NOTE='All assumptions entered by the user. Illustrative only; not a prediction or guarantee of results.';
+ const S=wb.addWorksheet(YRS+'-Year Summary',{views:[{state:'frozen',xSplit:1,ySplit:3}]});
+ const A=wb.addWorksheet('Assumptions',{views:[{state:'frozen',ySplit:2}]});
+ title(A,'Assumptions',NOTE+' Edit the shaded cells; every sheet updates.');
+ A.columns=[{width:40},{width:16},{width:16},{width:60}];
+ const ref={};let r=4;
+ const fn=k=>fnotes&&fnotes[k]?' '+fnotes[k]:'';
+ const input=(key,label,val,fmt,note)=>{A.getCell('A'+r).value=label;const c=A.getCell('B'+r);c.value=val;c.numFmt=fmt;c.font={name:F,color:{argb:BLUE}};c.fill=fill(INPUT);
+  if(note)A.getCell('D'+r).value=note;ref[key]='Assumptions!$B$'+r;r++};
+ const calc=(key,label,formula,result,fmt,note)=>{A.getCell('A'+r).value=label;const c=A.getCell('B'+r);c.value={formula,result};c.numFmt=fmt;c.font={name:F,bold:true};if(note)A.getCell('D'+r).value=note;ref[key]='Assumptions!$B$'+r;r++};
+ const sub=t=>{A.getCell('A'+r).value=t;A.getCell('A'+r).font={name:F,bold:true,italic:true};r++};
+ for(const grp of G){
+  A.getCell('A'+r).value=grp[0];band(A,r,4);r++;
+  for(const [colName,fields] of grp[2]){
+   sub(colName);
+   if(colName==='Fixed'){A.getCell('B'+(r-1)).value='Annual';A.getCell('C'+(r-1)).value='Monthly'}
+   for(const f of fields){
+    const k=f[0];
+    if(k==='OPEN'){input('open','Opening month',new Date(Date.UTC(Math.round(v.oy),(Math.round(v.om)||1)-1,1)),'mmm yyyy','Year 1 is the 12 months starting here');continue}
+    if(k==='ADR'){for(let y=1;y<=YRS;y++)input('a'+y,'Nightly rate, year '+y,base['a'+y],RATE,y===1?'Blended across all unit types, before add-ons and taxes.'+fn('a'):'');continue}
+    if(k==='MOCC'){A.getCell('A'+r).value='Year 1 occupancy by calendar month ';A.getCell('C'+r).value='Days';r++;
+     const r0=r;MON.forEach((m,j)=>{input('m'+(j+1),m,base['m'+(j+1)]/100,'0%');A.getCell('C'+(r-1)).value=DAYS[j]});
+     ref.mrange=`Assumptions!$B$${r0}:$B$${r-1}`;
+     calc('o1','Occupancy, year 1 (average)',`SUMPRODUCT(B${r0}:B${r-1},C${r0}:C${r-1})/SUM(C${r0}:C${r-1})`,y1avg(base),PCT,'Calculated from the months above');continue}
+    if(k==='OCC'){for(let y=2;y<=YRS;y++)input('o'+y,'Occupancy, year '+y+' (average)',base['o'+y]/100,PCT,y===2?'Year 1 monthly pattern scaled to this average.'+fn('o'):'');continue}
+    if(k==='RM'){for(let y=1;y<=YRS;y++)input('rm'+y,'Repairs and maintenance, year '+y,v['rm'+y]/100,PCT,y===1?'Usually low while everything is new and under warranty.'+fn('rm'):'');continue}
+    if(k==='MKT'){for(let y=1;y<=YRS;y++)input('mkt'+y,'Local marketing, year '+y,v['mkt'+y]/100,PCT,y===1?'Your own advertising, on top of the brand fund.'+fn('mkt'):'');continue}
+    if(k==='STAFF'){input('sh','Grounds and maintenance staff, hours per week',v.sh,'0','Total paid hours across all staff.'+fn('staff'));input('sw','Hourly rate, including payroll taxes',v.sw,RATE);
+     calc('staff','Grounds and maintenance staff, annual',`${ref.sh}*52*${ref.sw}`,staffAnnual(v),MONEY);
+     const c=A.getCell('C'+(r-1));c.value={formula:`B${r-1}/12`,result:staffAnnual(v)/12};c.numFmt=MONEY;continue}
+    const [,label,u,note,flag]=f;
+    input(k,label,u==='%'?v[k]/100:v[k],u==='%'?(['rate','fees','util'].includes(k)?PCT2:PCT):u==='$'?(['hk','lau'].includes(k)?RATE:MONEY):u==='mo'?'0 "months"':'0',((k==='hk'||k==='lau')?'Per stay. ':'')+(note||'')+fn(k));
+    if(flag==='m'){const c=A.getCell('C'+(r-1));c.value={formula:`B${r-1}/12`,result:v[k]/12};c.numFmt=MONEY}
+   }
+  }
+  r++;
+ }
+ A.getCell('A'+r).value='Calculated';band(A,r,4);r++;
+ calc('alos','Average length of stay (nights)',`${ALOS}`,ALOS,'0.0','Used to turn per-stay costs into per-night costs');
+ A.getCell('B'+(r-1)).value=ALOS;A.getCell('B'+(r-1)).fill=fill(INPUT);A.getCell('B'+(r-1)).font={name:F,color:{argb:BLUE}};
+ calc('loan','Loan amount',`${ref.cost}*(1-${ref.eq})`,v.cost*(1-v.eq/100),MONEY);
+ calc('iopay','Monthly payment, interest-only period',`${ref.loan}*${ref.rate}/12`,ioPay(v),MONEY);
+ calc('pmt','Monthly payment, amortizing',`IF(AND(${ref.loan}>0,${ref.am}>0),PMT(${ref.rate}/12,${ref.am}*12,-${ref.loan}),0)`,pmt(v),MONEY);
+ calc('equity','Equity invested',`${ref.cost}*${ref.eq}`,v.cost*v.eq/100,MONEY);
+ const L=j=>String.fromCharCode(66+j);// B..M
+ const g=i=>`(1+${ref.expg})^${i}`;
+ const ROWS=[
+  ['Days open','d',INT,c=>`DAY(EOMONTH(${c}$2,0))`,()=>`SUM(B@d:M@d)`],
+  ['Occupancy','occ',PCT,(c,j,i)=>i?`IF(${ref.o1}>0,MIN(1,INDEX(${ref.mrange},MONTH(${c}$2))*${ref['o'+(i+1)]}/${ref.o1}),0)`:`MIN(1,INDEX(${ref.mrange},MONTH(${c}$2)))`,()=>`IF(${ref.units}*N@d>0,N@nights/(${ref.units}*N@d),0)`],
+  ['Occupied nights','nights',INT,c=>`${ref.units}*${c}@d*${c}@occ`],
+  ['Stays (checkouts)','stays',INT,c=>`IF(${ref.alos}>0,${c}@nights/${ref.alos},0)`],
+  ['Nightly rate','adr',RATE,(c,j,i)=>ref['a'+(i+1)],()=>'IF(N@nights>0,N@lodg/N@nights,B@adr)'],
+  ['Lodging revenue','lodg',MONEY,c=>`${c}@nights*${c}@adr`],
+  ['Add-on revenue','addon',MONEY,c=>`${c}@lodg*${ref.anc}`],
+  ['Total revenue','rev',MONEY,c=>`${c}@lodg+${c}@addon`,null,1],
+  ['Royalty','roy',MONEY,c=>`${c}@rev*${ref.roy}`],
+  ['Brand fund','brand',MONEY,c=>`${c}@rev*${ref.brand}`],
+  ['Card processing fees','fees',MONEY,c=>`${c}@rev*${ref.fees}`],
+  ['Repairs and maintenance','rm',MONEY,(c,j,i)=>`${c}@rev*${ref['rm'+(i+1)]}`],
+  ['Utilities','util',MONEY,c=>`${c}@rev*${ref.util}`],
+  ['Local marketing','mkt',MONEY,(c,j,i)=>`${c}@rev*${ref['mkt'+(i+1)]}`],
+  ['Housekeeping and laundry','night',MONEY,(c,j,i)=>`${c}@stays*(${ref.hk}+${ref.lau})*${g(i)}`],
+  ['Fixed costs','fixed',MONEY,(c,j,i)=>`(${ref.staff}+${ref.ins}+${ref.tax}+${ref.tech}+${ref.acct})*${g(i)}/12`],
+  ['Total operating costs','opex',MONEY,c=>`SUM(${c}@roy:${c}@fixed)`,null,1],
+  ['Net operating income','noi',MONEY,c=>`${c}@rev-${c}@opex`,null,1],
+  ['Debt service','ds',MONEY,(c,j,i)=>`IF(${i*12+j}<${ref.io},${ref.iopay},${ref.pmt})`],
+  ['Replacement reserve','reserve',MONEY,c=>`${c}@rev*${ref.res}`],
+  ['Cash flow after debt','cf',MONEY,c=>`${c}@noi-${c}@ds-${c}@reserve`,null,1],
+  ['Cumulative cash flow','cum',MONEY,(c,j,i)=>j?`${L(j-1)}@cum+${c}@cf`:(i?`'Year ${i}'!M@cum+B@cf`:'B@cf'),()=>'M@cum']
+ ];
+ const rowOf={};ROWS.forEach((x,k)=>rowOf[x[1]]=3+k);rowOf.dscr=3+ROWS.length;
+ const sb=f=>f.replace(/@(\w+)/g,(_,k)=>rowOf[k]);
+ const val=x=>isFinite(x)?x:0;
+ R.M.forEach((ms,i)=>{
+  const t=R.Y[i],ws=wb.addWorksheet('Year '+(i+1),{views:[{state:'frozen',xSplit:1,ySplit:2}]});
+  ws.columns=[{width:28},...MON.map(()=>({width:12})),{width:14}];
+  ws.getCell('A1').value='Year '+(i+1)+' monthly statement';ws.getCell('A1').font={name:F,bold:true,size:14,color:{argb:FOREST}};
+  band(ws,2,14);ws.getCell(2,14).value='Year '+(i+1);
+  ms.forEach((m,j)=>{const c=ws.getCell(2,2+j);c.value={formula:`EDATE(${ref.open},${i*12+j})`,result:new Date(Date.UTC(m.cy,m.cm,1))};c.numFmt='mmm yyyy';c.alignment={horizontal:'right'}});
+  ROWS.forEach(([label,key,fmt,fm,tf,bold])=>{const row=rowOf[key];ws.getCell(row,1).value=label;
+   ms.forEach((m,j)=>{const c=ws.getCell(row,2+j);c.value={formula:sb(fm(L(j),j,i)),result:val(m[key])};c.numFmt=fmt});
+   const tc=ws.getCell(row,14);tc.value={formula:sb(tf?tf():`SUM(B${row}:M${row})`),result:val(key==='cum'?ms[11].cum:t[key])};tc.numFmt=fmt;tc.font={name:F,bold:true};
+   if(bold)ws.getRow(row).eachCell(c=>{c.font={name:F,bold:true};c.border={top:{style:'thin'}}});
+   if(key==='noi'||key==='cf')for(let c=1;c<=14;c++)ws.getCell(row,c).fill=fill('FFEEF0E4')});
+  const dr=rowOf.dscr;ws.getCell('A'+dr).value='Debt coverage (DSCR)';
+  ws.getCell('N'+dr).value={formula:sb('IF(N@ds>0,N@noi/N@ds,"n/a")'),result:isFinite(t.dscr)?t.dscr:'n/a'};ws.getCell('N'+dr).numFmt='0.00"x"';ws.getCell('N'+dr).font={name:F,bold:true};
+ });
+ title(S,`Glampground Pro Forma: ${YRS}-Year Summary`,NOTE);
+ S.columns=[{width:34},...R.Y.map(()=>({width:15}))];
+ S.getRow(3).values=['',...R.Y.map((_,i)=>'Year '+(i+1))];band(S,3,YRS+1);
+ let sr=4;const sumRow={};
+ ROWS.slice(1,ROWS.length-1).forEach(([label,key,fmt,,,bold])=>{S.getCell(sr,1).value=label;sumRow[key]=sr;
+  R.Y.forEach((t,i)=>{const c=S.getCell(sr,2+i);c.value={formula:`'Year ${i+1}'!N${rowOf[key]}`,result:val(t[key])};c.numFmt=fmt});
+  if(bold)S.getRow(sr).eachCell(c=>{c.font={name:F,bold:true};c.border={top:{style:'thin'}}});
+  if(key==='noi'||key==='cf')for(let c=1;c<=YRS+1;c++)S.getCell(sr,c).fill=fill('FFEEF0E4');sr++});
+ const extra=(label,fn,res,fmt)=>{S.getCell(sr,1).value=label;R.Y.forEach((t,i)=>{const c=S.getCell(sr,2+i);c.value={formula:fn(L(i),i),result:res(t)};c.numFmt=fmt});sr++};
+ extra('Operating costs, % of revenue',c=>`IF(${c}${sumRow.rev}>0,${c}${sumRow.opex}/${c}${sumRow.rev},0)`,t=>t.opexPct,PCT);
+ extra('Excluding royalty + brand fund',c=>`IF(${c}${sumRow.rev}>0,(${c}${sumRow.opex}-${c}${sumRow.roy}-${c}${sumRow.brand})/${c}${sumRow.rev},0)`,t=>t.opexExPct,PCT);
+ extra('Debt coverage (DSCR)',(c,i)=>`'Year ${i+1}'!N${rowOf.dscr}`,t=>isFinite(t.dscr)?t.dscr:'n/a','0.00"x"');
+ extra('Cash-on-cash return',c=>`IF(${ref.equity}>0,${c}${sumRow.cf}/${ref.equity},0)`,t=>t.coc,PCT);
+ // Sensitivity sheet (values at export)
+ const X=wb.addWorksheet('Sensitivity');X.columns=[{width:30},...SOCC.map(()=>({width:14}))];
+ title(X,'Sensitivity: debt coverage (DSCR)','Values at export. Occupancy and nightly rates moved up or down from plan; everything else unchanged.');
+ let xr=4;
+ [0,YRS-1].forEach(yi=>{X.getCell(xr,1).value='Year '+(yi+1);band(X,xr,SOCC.length+1);
+  SOCC.forEach((o,c)=>{const t=R.Y[yi];X.getCell(xr,2+c).value=(o===0?'Plan ':(o>0?'+':'')+o+'% ')+'('+Math.round(t.occ*100*(1+o/100))+'% occ.)'});xr++;
+  SRATE.forEach(rr=>{X.getCell(xr,1).value=(rr===0?'Plan rate':'Rate '+(rr>0?'+':'')+rr+'%');
+   SOCC.forEach((o,c)=>{const d=model(applyMul(v,1+o/100,1+rr/100)).Y[yi].dscr,cl=X.getCell(xr,2+c);cl.value=isFinite(d)?d:'n/a';cl.numFmt='0.00"x"';
+    if(isFinite(d))cl.fill=fill(d>=1.25?'FFDCEBD6':d>=1?'FFF6E4C4':'FFF3D3C9')});xr++});xr++});
+ [S,A].forEach(ws=>ws.eachRow(row=>row.eachCell(c=>{if(!c.font||!c.font.name)c.font={...(c.font||{}),name:F}})));
+ return wb.xlsx.writeBuffer();
+}
+if(typeof module!=='undefined')module.exports={D,model,buildWB,months,total,ALOS};
+</script>
+
+<script>
+{
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const KEY='fc-proforma-v6';
+let V={...D},R,sy=0;
+try{const sv=JSON.parse(store.get(KEY)||'null');if(sv)V={...V,...sv}}catch(e){}
+const money=n=>{const r=Math.round(Math.abs(n)).toLocaleString('en-US');return n<0?'($'+r+')':'$'+r};
+const pct=(n,d=0)=>(n*100).toFixed(d)+'%';
+const x2=n=>isFinite(n)?n.toFixed(2)+'x':'n/a';
+const kfmt=v=>Math.abs(v)>=1e6?(v<0?'-':'')+'$'+(Math.abs(v)/1e6).toFixed(1)+'M':(v<0?'-':'')+'$'+Math.round(Math.abs(v)/1e3)+'K';
+const show=id=>V[id]?V[id]:'';
+// Extra notes for franchisees, unlocked by the name box. Add text here keyed by field id, e.g. hk:'...'. The name box only appears once this has entries.
+// Franchisee notes come from the ferncrest-tools-api Vercel project after the name is checked on the server.
+const NOTES_API='https://ferncrest-tools-api.vercel.app/api/franchisee-notes';
+let who=null,FN={};
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const tip=(key,note)=>{const f=who&&FN[key]?FN[key]:'';const t=[note,f?'From Ferncrest: '+f:''].filter(Boolean).join('\n\n');return t?`<button type="button" class="tip" aria-label="More info" data-tip="${esc(t)}">i</button>`:''};
+const sIn=(id,label)=>`<div><label for="${id}">${label}</label><div class="in"><input id="${id}" type="number" inputmode="decimal" step="any" value="${V[id]}"><span>%</span></div></div>`;
+const inp=(id,u,step='any')=>`<div class="in">${u==='$'?'<span>$</span>':''}<input id="${id}" type="number" inputmode="decimal" step="${step}" placeholder="0" value="${show(id)}">${u==='%'?'<span>%</span>':u==='yrs'?'<span>yrs</span>':u==='mo'?'<span>mo</span>':u==='hrs'?'<span>hrs</span>':''}</div>`;
+function field(id,label,u,note,flag){
+ const step=typeof flag==='number'?flag:'any',mo=flag==='m'?`<small class="mo" id="mo_${id}"></small>`:'';
+ return `<div class="f"><div><label for="${id}">${label}</label>${tip(id,note)}${mo}</div>${inp(id,u,step)}</div>`;
+}
+const trio=(p,label,note,u,calc1)=>`<div class="blk"><span class="bl">${label}</span>${tip(p,note)}<div class="occ">${[1,2,3].map(i=>`<div><label for="${p}${i}">Yr ${i}</label>${calc1&&i===1?`<div class="in calc"><output id="${p}1v">–</output></div>`:inp(p+i,u)}</div>`).join('')}</div></div>`;
+const R1={
+ OPEN:()=>`<div class="f"><div><label for="om">Opening month</label></div><div class="open2"><div class="in"><select id="om" aria-label="Opening month">${MON.map((m,j)=>`<option value="${j+1}"${V.om===j+1?' selected':''}>${m}</option>`).join('')}</select></div><div class="in"><input id="oy" type="number" inputmode="numeric" step="1" aria-label="Opening year" value="${V.oy}"></div></div></div>`,
+ ADR:()=>trio('a','Average nightly rate by year','Blended across all unit types, before add-ons and taxes. Use comparable properties in your market.','$'),
+ MOCC:()=>`<div class="blk"><span class="bl">Year 1 by month</span>${tip('m','A seasonal pattern is built in so you can see cash flow month by month. It fills in from your year 1 average. Change any month to fit your market and the average updates.')}<div class="seas">${MON.map((m,j)=>`<div><label for="m${j+1}">${m}</label>${inp('m'+(j+1),'%')}</div>`).join('')}</div><div id="stot"></div></div>`,
+ OCC:()=>trio('o','Average occupancy by year','The share of all unit nights booked. Use a feasibility study or comparable properties. Years 2 and 3 follow the same monthly pattern as year 1.','%'),
+ RM:()=>trio('rm','Repairs and maintenance','% of revenue. Usually low while everything is new and under warranty.','%'),
+ MKT:()=>trio('mkt','Local marketing','% of revenue. Your own advertising, on top of the brand fund.','%'),
+ STAFF:()=>`<div class="blk"><span class="bl">Grounds and maintenance staff</span>${tip('staff','Paid hours for whoever mows, fixes and keeps the site running. Use an hourly rate that includes payroll taxes. Cleaning is under housekeeping.')}<div class="occ two"><div><label for="sh">Hours per week</label>${inp('sh','hrs')}</div><div><label for="sw">Hourly rate</label>${inp('sw','$')}</div></div><small class="mo" id="mo_staff"></small></div>`
+};
+const SECNOTE={'Per stay':`The cost to service one stay. The model assumes an average stay of ${ALOS} nights.`};
+const sec=([n,fs])=>`<h3>${n}${SECNOTE[n]?tip('sec_'+n,SECNOTE[n]):''}</h3>${fs.map(f=>R1[f[0]]?R1[f[0]]():field(...f)).join('')}`;
+function buildInputs(){
+ $('inputs').innerHTML=G.map(g=>{const cols=[];g[2].forEach(sc=>sc[2]==='under'&&cols.length?cols[cols.length-1].push(sc):cols.push([sc]));
+ return `<details class="grp ${g[1]}" open><summary>${g[0]}${g[0]==='Operating costs'?``:''}</summary><div class="cols cols${cols.length}">${cols.map(c=>`<div class="col">${c.map(sec).join('')}</div>`).join('')}</div></details>`}).join('');
+ document.querySelectorAll('#inputs select#om').forEach(x=>x.value=V.om);
+ $('gate').hidden=!!who;$('gon').hidden=!who;$('gwho').textContent=who?'Showing Ferncrest notes for '+who+'. Look for the notes in the (i) icons.':'';
+}
+buildInputs();
+async function unlock(name,quiet){
+ const err=$('gerr'),btn=$('gbtn');
+ if(!name){if(!quiet){err.hidden=false;err.textContent='Enter your name to continue.'}return}
+ btn.disabled=true;if(!quiet){err.hidden=false;err.textContent='Checking…'}
+ try{
+  const r=await fetch(NOTES_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});
+  const j=r.ok?await r.json():null;
+  if(j&&j.ok&&j.notes){who=name;FN=j.notes;store.set('fc-name',name);err.hidden=true;buildInputs();render()}
+  else{store.set('fc-name','');if(!quiet){err.textContent="We couldn't find that name. Contact your Ferncrest development lead."}}
+ }catch(e){if(!quiet){err.textContent="Couldn't check right now. Try again in a minute."}}
+ btn.disabled=false;
+}
+$('gbtn').addEventListener('click',()=>unlock($('gname').value.trim()));
+$('gname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();unlock($('gname').value.trim())}});
+$('gout').addEventListener('click',()=>{who=null;FN={};store.set('fc-name','');buildInputs();render()});
+{const saved=store.get('fc-name');if(saved)unlock(saved,true)}
+
+const cls=d=>d>=1.25?'g':d>=1?'w':'b';
+const ROWS=[['Occupancy',y=>pct(y.occ)],['Average nightly rate',y=>money(y.adr)],['Occupied nights',y=>Math.round(y.nights).toLocaleString('en-US')],
+ ['Lodging revenue',y=>money(y.lodg)],['Add-on revenue',y=>money(y.addon)],['Total revenue',y=>money(y.rev),'tot'],
+ ['Royalty',y=>money(-y.roy)],['Brand fund',y=>money(-y.brand)],['Card processing fees',y=>money(-y.fees)],['Repairs and maintenance',y=>money(-y.rm)],
+ ['Utilities',y=>money(-y.util)],['Local marketing',y=>money(-y.mkt)],['Housekeeping and laundry',y=>money(-y.night)],['Fixed costs',y=>money(-y.fixed)],
+ ['Total operating costs',y=>money(-y.opex),'tot'],['Operating costs, % of revenue',y=>pct(y.opexPct,1),'sm'],['Excluding royalty + brand fund',y=>pct(y.opexExPct,1),'sm'],
+ ['Net operating income',y=>money(y.noi),'tot hl'],['Debt service',y=>money(-y.ds)],['Debt coverage (DSCR)',y=>x2(y.dscr),'hl'],
+ ['Replacement reserve',y=>money(-y.reserve)],['Cash flow after debt',y=>money(y.cf),'tot hl'],['Cash-on-cash return',y=>pct(y.coc,1)]];
+
+function drawChart(){
+ const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!R)return;const Y=R.Y;
+ const pad={l:W<520?8:56,r:8,t:12,b:28},iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;
+ const mx=Math.max(...Y.map(y=>Math.max(y.noi,y.ds)),1)*1.12,mn=Math.min(0,...Y.map(y=>y.noi));
+ const sy=v=>pad.t+ih*(mx-v)/(mx-mn),bw=iw/Y.length,z=sy(0);let o='';
+ if(W>=520)for(let t=0;t<=4;t++){const v=mn+(mx-mn)*t/4,yy=sy(v);o+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${yy}" y2="${yy}" stroke="var(--rule)"/><text x="${pad.l-8}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--muted)">${kfmt(v)}</text>`}
+ Y.forEach((y,i)=>{const x=pad.l+bw*i,w=bw*.28;
+  o+=`<rect class="bar" x="${x+bw*.2}" y="${Math.min(sy(y.noi),z)}" width="${w}" height="${Math.abs(sy(y.noi)-z)}" rx="2" fill="var(--mid)"/>`;
+  o+=`<rect class="bar" x="${x+bw*.52}" y="${sy(y.ds)}" width="${w}" height="${z-sy(y.ds)}" rx="2" fill="var(--amber)"/>`;
+  o+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="13" fill="var(--muted)">Year ${i+1}</text>`});
+ s.innerHTML=o+`<line x1="${pad.l}" x2="${W-pad.r}" y1="${z}" y2="${z}" stroke="var(--ink)"/>`;
+}
+const ro1=new ResizeObserver(drawChart);ro1.observe($('fig'));
+
+const need=()=>{const out=[];if(!(V.units>0))out.push('units');if(!(V.a1>0&&V.a2>0&&V.a3>0))out.push('nightly rate for each year');if(!(y1avg(V)>0&&V.o2>0&&V.o3>0))out.push('occupancy for each year');return out};
+function empty(list){
+ R=null;['kNoi','kDscr','kD1','kCf1','kBe','kWc'].forEach(id=>$(id).textContent='–');$('kPill').hidden=true;$('kP1').hidden=true;
+ const msg=`<tbody><tr><td style="position:static;white-space:normal;color:var(--muted)">Enter ${[...new Set(list)].join(', ')} to see results.</td></tr></tbody>`;
+ ['tbl','sens'].forEach(id=>$(id).innerHTML=msg);$('chart').innerHTML='';
+ $('xl').disabled=true;$('status').textContent='Enter your numbers first.';
+}
+function render(){
+ G[1][2][3][1].forEach(f=>{if(f[4]==='m')$('mo_'+f[0]).textContent=V[f[0]]?money(V[f[0]]/12)+' per month':''});
+ const sa=staffAnnual(V);$('mo_staff').textContent=sa?`${money(sa)} per year, ${money(sa/12)} per month`:'';
+ const av=y1avg(V);$('stot').textContent=av>0?`Months average ${pct(av,1)} for year 1.`:'';
+ [0,2].forEach(k=>$('st'+k).setAttribute('aria-selected',String(k===sy)));
+ const miss=need();if(miss.length)return empty(miss);
+ $('xl').disabled=false;if($('status').textContent==='Enter your numbers first.')$('status').textContent='';
+ R=model(V);const yl=R.Y[YRS-1],y1=R.Y[0],be=breakeven(V);
+ $('kNoi').textContent=money(yl.noi);$('kDscr').textContent=x2(yl.dscr);
+ const pill=(id,d)=>{const p=$(id);p.hidden=!isFinite(d);p.className='pill '+cls(d);p.textContent=d>=1.25?'1.25x or better':d>=1?'Covers debt, under 1.25x':"Doesn't cover debt"};
+ pill('kPill',yl.dscr);pill('kP1',y1.dscr);$('kD1').textContent=x2(y1.dscr);$('kCf1').textContent=money(y1.cf);
+ $('kBe').textContent=isFinite(be)&&be<=1?pct(be):'Over 100%';
+ $('kWc').textContent=money(-R.low);
+ $('kWcL').textContent=R.lowAt?`Working capital reserve (lowest point: ${R.M[R.lowAt[0]][R.lowAt[1]].label})`:'Working capital reserve (cash stays positive)';
+ $('tbl').innerHTML=`<thead><tr><th></th>${R.Y.map((_,i)=>`<th>Year ${i+1}</th>`).join('')}</tr></thead><tbody>${ROWS.map(r=>`<tr class="${r[2]||''}"><td>${r[0]}</td>${R.Y.map(y=>`<td>${r[1](y)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ const ty=R.Y[sy];
+ $('sens').innerHTML=`<thead><tr><th>Nightly rate</th>${SOCC.map(o=>`<th>${o===0?'Plan':(o>0?'+':'')+o+'%'}<small>${pct(ty.occ*(1+o/100))} occ.</small></th>`).join('')}</tr></thead><tbody>${SRATE.map(rr=>`<tr><td>${rr===0?'Plan':(rr>0?'+':'')+rr+'%'} (${money(V['a'+(sy+1)]*(1+rr/100))})</td>${SOCC.map(o=>{const d=model(applyMul(V,1+o/100,1+rr/100)).Y[sy].dscr;return `<td class="${isFinite(d)?cls(d):''}${o===0&&rr===0?' plan':''}">${x2(d)}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+ drawChart();
+}
+
+document.addEventListener('input',e=>{
+ if(!e.target.matches('#inputs input,#inputs select'))return;
+ const id=e.target.id,n=parseFloat(e.target.value);V[id]=isFinite(n)?n:0;
+ if(id==='o1'){const avgS=DAYS.reduce((a,d,j)=>a+d*SHAPE[j],0)/365;SHAPE.forEach((p,j)=>{const x=V.o1>0?Math.min(100,Math.round(V.o1*p/avgS*10)/10):0;V['m'+(j+1)]=x;$('m'+(j+1)).value=x||''})}
+ else if(/^m\d+$/.test(id)){const av=Math.round(y1avg(V)*1000)/10;V.o1=av;$('o1').value=av||''}
+ store.set(KEY,JSON.stringify(V));render();
+});
+$('stabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sy=+b.id.slice(2);render()}});
+$('clr').addEventListener('click',()=>{V={...D};store.set(KEY,JSON.stringify(V));document.querySelectorAll('#inputs input').forEach(i=>{i.value=show(i.id)});$('om').value=V.om;render()});
+
+const say=t=>{$('status').textContent=t};
+let xlLib=null;
+const loadXL=()=>xlLib||(xlLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';s.onload=()=>res(window.ExcelJS);s.onerror=()=>{xlLib=null;rej(new Error('load'))};document.head.appendChild(s)}));
+let dl=null;
+if(window.claude&&typeof window.claude.use==='function')dl=window.claude.use('downloads').catch(()=>null);
+$('xl').addEventListener('click',async()=>{
+ const b=$('xl');b.disabled=true;say('Building workbook…');
+ try{
+  const buf=await buildWB(await loadXL(),V,who?FN:null),name='Pro-Forma.xlsx';
+  const d=dl?await dl:null;
+  if(d){await d.save({filename:name,data:new Blob([buf])});say('Saved.')}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();a.remove();say('Download started.')}
+ }catch(e){say(e&&e.code==='declined'?'Download cancelled.':e&&e.message==='load'?'Could not load the Excel builder. Check your connection.':'Download did not go through. Try again.')}
+ b.disabled=false;
+});
+render();
+}
+}
+</script>
+</body>
+</html>

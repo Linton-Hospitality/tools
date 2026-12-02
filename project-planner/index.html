@@ -313,6 +313,20 @@ a.btn-line { display: inline-flex; align-items: center; text-decoration: none; }
 .st[data-s="est"] i { background: var(--est-bd); border-color: var(--est-bd); }
 .st[data-s="quote"] i { background: var(--quote-bg); border-color: var(--quote-bg); }
 .sum-foot { margin: 0; font-size: 12px; line-height: 1.6; color: var(--fg-3); }
+.bb-msg { flex: 1 1 100%; margin: 0; }
+/* Feedback */
+.site-foot { border-top: 1px solid var(--line); }
+.site-foot .wrap { padding-block: 20px 28px; display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; font-size: 14px; color: var(--fg-2); }
+body:has(.mobile-total.on) { padding-bottom: 72px; }
+.fb { width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 1px solid var(--line); border-radius: 14px; padding: 0; background: var(--surface); color: var(--fg); }
+.fb::backdrop { background: rgba(23,26,12,.55); }
+.fb form, .fb .fb-done { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.fb h2 { margin: 0; font-size: 19px; }
+.fb p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--fg-2); }
+.fb .err { color: var(--danger); font-size: 13px; }
+.fb textarea { min-height: 130px; resize: vertical; border: 1.5px solid var(--sage); border-radius: 10px; background: var(--field); color: var(--fg); padding: 10px 12px; font: inherit; }
+.fb textarea:focus { border-color: var(--accent); outline: none; }
+.fb-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
 @media print {
   :root:root:root {
@@ -321,7 +335,7 @@ a.btn-line { display: inline-flex; align-items: center; text-decoration: none; }
   }
   @page { margin: 14mm 12mm; }
   body { background: #fff; font-size: 11pt; }
-  body.has-budget > header, body.has-budget #budgetView, body.has-budget #compareView, body.has-budget #startView, body.has-budget #loadingView, .sum-actions, .mobile-total { display: none !important; }
+  body.has-budget > header, body.has-budget #budgetView, body.has-budget #compareView, body.has-budget #startView, body.has-budget #loadingView, .sum-actions, .mobile-total, .site-foot { display: none !important; }
   body.has-budget #summaryView { display: flex !important; padding: 0; }
   .wrap { max-width: none; padding: 0; }
   .sum-sheet { border: none; padding: 0; border-radius: 0; gap: 18px; }
@@ -423,19 +437,21 @@ a.btn-line { display: inline-flex; align-items: center; text-decoration: none; }
         <select id="budgetSelect"></select>
       </div>
       <div class="bb-actions">
-        <button type="button" class="btn-line" id="newBudgetBtn">+ Another budget</button>
+        <button type="button" class="btn-line" id="versionBtn">Save a version</button>
+        <button type="button" class="btn-line" id="newBudgetBtn">+ New budget</button>
         <button type="button" class="btn-line" id="compareBtn" hidden>Compare budgets</button>
         <button type="button" class="btn-line" id="summaryBtn">Summary and print</button>
       </div>
-      <div class="newpanel" id="newPanel" hidden>
-        <p>Comparing properties or layouts? Start a second budget. It gets its own private link, and this one stays as it is.</p>
+      <form class="newpanel" id="newPanel" hidden novalidate>
+        <p id="newIntro"></p>
+        <div class="field"><label for="newName" id="newNameLbl">Version name</label><input id="newName" type="text" maxlength="100" autocomplete="off"></div>
         <div class="bb-actions">
-          <button type="button" class="btn-line" id="newCopy">Copy this budget</button>
-          <button type="button" class="btn-line" id="newBlank">Start blank</button>
+          <button type="submit" class="btn-line" id="newGo">Save version</button>
           <button type="button" class="btn-ghost" id="newCancel">Cancel</button>
         </div>
-        <p class="err" id="newErr" role="alert" hidden>We couldn’t start a new budget. Check your internet connection and try again.</p>
-      </div>
+        <p class="err" id="newErr" role="alert" hidden></p>
+      </form>
+      <p class="ok-msg bb-msg" id="newOk" role="status" hidden></p>
     </div>
 
     <div class="sharebar" id="shareBar" hidden>
@@ -559,6 +575,33 @@ a.btn-line { display: inline-flex; align-items: center; text-decoration: none; }
     </article>
   </section>
 </main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Something confusing, missing or broken? We’d like to hear it.</span>
+    <button type="button" class="btn-line" id="fbOpen">Send feedback</button>
+  </div>
+</footer>
+
+<dialog class="fb" id="fbDialog" aria-labelledby="fbTitle">
+  <form id="fbForm" novalidate>
+    <h2 id="fbTitle">Send us feedback</h2>
+    <p>Tell us what’s working, what’s confusing, or what you wish this tool did. We read every note.</p>
+    <div class="field"><label for="fbMsg">Your feedback</label><textarea id="fbMsg" maxlength="2000" required></textarea></div>
+    <div class="field"><label for="fbEmail">Your email (optional, if you’d like a reply)</label><input id="fbEmail" type="email" autocomplete="email" inputmode="email" maxlength="200"></div>
+    <input type="text" id="fbHp" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="err" id="fbErr" role="alert" hidden></p>
+    <div class="fb-actions">
+      <button type="button" class="btn-ghost" id="fbCancel">Cancel</button>
+      <button type="submit" class="btn-primary" id="fbSend">Send</button>
+    </div>
+  </form>
+  <div class="fb-done" id="fbDone" hidden>
+    <h2>Thanks for the note.</h2>
+    <p>It’s on its way to our team.</p>
+    <div class="fb-actions"><button type="button" class="btn-primary" id="fbClose">Close</button></div>
+  </div>
+</dialog>
 
 <button type="button" class="mobile-total" id="mobileTotal" aria-label="Show budget breakdown">
   <span><span class="mt-k">Total</span><b class="num" id="mTotal">$0</b></span>
@@ -1066,38 +1109,69 @@ a.btn-line { display: inline-flex; align-items: center; text-decoration: none; }
   $('propName').addEventListener('blur', renderSwitcher);
   $('budgetSelect').addEventListener('change', (e) => { if (e.target.value !== state.id) { openBudget(e.target.value); window.scrollTo(0, 0); } });
 
-  $('newBudgetBtn').addEventListener('click', () => { $('newPanel').hidden = false; $('newErr').hidden = true; $('newCopy').focus(); });
+  // "Save a version" freezes a copy of this budget under its own name and link, and you keep working here.
+  // "+ New budget" starts a blank budget for another property and switches to it.
+  let newMode = 'version';
+  function openNewPanel(mode) {
+    newMode = mode;
+    const v = mode === 'version';
+    $('newIntro').textContent = v
+      ? 'Save a snapshot of this budget as it is right now. You keep working here, and the version stays put with its own link.'
+      : 'Planning another property? Start a blank budget with its own private link. This one stays as it is.';
+    $('newNameLbl').textContent = v ? 'Version name' : 'Property name';
+    $('newName').placeholder = v ? '' : 'e.g. Lake Rd parcel';
+    $('newName').value = v ? (state.prop || 'My budget') + ', ' + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+    $('newGo').textContent = v ? 'Save version' : 'Start blank budget';
+    $('newErr').hidden = true;
+    $('newOk').hidden = true;
+    $('newPanel').hidden = false;
+    $('newName').focus();
+    $('newName').select();
+  }
+  $('versionBtn').addEventListener('click', () => openNewPanel('version'));
+  $('newBudgetBtn').addEventListener('click', () => openNewPanel('blank'));
   $('newCancel').addEventListener('click', () => { $('newPanel').hidden = true; });
-  function newBudget(copy) {
+  $('newPanel').addEventListener('submit', (e) => {
+    e.preventDefault();
     flushSave();
-    const base = copy
-      ? { prop: state.prop ? state.prop + ' (copy)' : '', vals: { ...state.vals }, status: { ...state.status }, qty: { ...state.qty }, open: { ...state.open } }
-      : { prop: '', vals: {}, status: {}, qty: {}, open: { units: true } };
+    const version = newMode === 'version';
+    const name = $('newName').value.trim().slice(0, 100);
+    if (version && !name) { $('newErr').textContent = 'Give this version a name so you can find it later.'; $('newErr').hidden = false; $('newName').focus(); return; }
+    const base = version
+      ? { prop: name, vals: { ...state.vals }, status: { ...state.status }, qty: { ...state.qty }, open: { ...state.open } }
+      : { prop: name, vals: {}, status: {}, qty: {}, open: { units: true } };
     const finish = (id) => {
       lib[id] = { ...base, savedAt: Date.now(), remoteAt: 0 };
+      $('newPanel').hidden = true;
+      if (version) {
+        saveLocal();
+        renderSwitcher();
+        $('newOk').textContent = 'Saved “' + name + '.” Find it under Your budgets' + (ENDPOINT ? ', or use Email me my links to get every version’s link.' : '.');
+        $('newOk').hidden = false;
+        return;
+      }
       state = { ...state, id, ...snapshotOf(lib[id]) };
       saveLocal();
-      $('newPanel').hidden = true;
       showBudget();
       window.scrollTo(0, 0);
-      $('propName').focus();
-      $('propName').select();
+      if (!name) $('propName').focus();
       if (ENDPOINT) $('shareText').textContent = 'New budget started. We emailed its link to ' + state.email + '.';
     };
     if (!ENDPOINT) return finish(genId());
-    const btns = [$('newCopy'), $('newBlank')];
-    btns.forEach(b => { b.disabled = true; });
+    const btn = $('newGo');
+    btn.disabled = true;
     const t = totalsOf(base);
-    api({ action: 'create', another: true, name: state.name, email: state.email, prop: base.prop,
-          state: copy ? payloadState(base) : undefined,
-          summary: copy ? { domes: t.domes, cabins: t.cabins, units: t.units, cats: t.subs, total: t.total, quoted: Object.values(base.status).filter(s => s === 'quote').length } : undefined,
-          lines: copy ? t.lines : undefined })
+    api({ action: 'create', another: true, quiet: version, name: state.name, email: state.email, prop: base.prop,
+          state: version ? payloadState(base) : undefined,
+          summary: version ? { domes: t.domes, cabins: t.cabins, units: t.units, cats: t.subs, total: t.total, quoted: Object.values(base.status).filter(s => s === 'quote').length } : undefined,
+          lines: version ? t.lines : undefined })
       .then(res => { if (!res.ok) throw new Error(res.error); finish(res.id); })
-      .catch(() => { $('newErr').hidden = false; })
-      .finally(() => btns.forEach(b => { b.disabled = false; }));
-  }
-  $('newCopy').addEventListener('click', () => newBudget(true));
-  $('newBlank').addEventListener('click', () => newBudget(false));
+      .catch(() => {
+        $('newErr').textContent = version ? 'We couldn’t save that version. Check your internet connection and try again.' : 'We couldn’t start a new budget. Check your internet connection and try again.';
+        $('newErr').hidden = false;
+      })
+      .finally(() => { btn.disabled = false; });
+  });
 
   // ---- Compare ----
   function renderCompare() {
@@ -1203,6 +1277,40 @@ a.btn-line { display: inline-flex; align-items: center; text-decoration: none; }
     state = { ...state, vals: {}, status: {}, qty: {}, open: { units: true } };
     save(); build(); update();
     $('resetConfirm').hidden = true; $('resetIdle').hidden = false;
+  });
+
+  // ---- Feedback ----
+  const TOOL_NAME = 'Budget planner';
+  function currentView() {
+    return ['startView', 'budgetView', 'compareView', 'summaryView'].find(id => !$(id).hidden) || 'loading';
+  }
+  function fbErr(msg, focusId) { $('fbErr').textContent = msg; $('fbErr').hidden = false; if (focusId) $(focusId).focus(); }
+  $('fbOpen').addEventListener('click', () => {
+    $('fbForm').hidden = false; $('fbDone').hidden = true; $('fbErr').hidden = true;
+    if (!$('fbEmail').value) $('fbEmail').value = state.email || '';
+    $('fbDialog').showModal();
+    $('fbMsg').focus();
+  });
+  $('fbCancel').addEventListener('click', () => $('fbDialog').close());
+  $('fbClose').addEventListener('click', () => $('fbDialog').close());
+  $('fbDialog').addEventListener('click', (e) => { if (e.target === $('fbDialog')) $('fbDialog').close(); });
+  $('fbForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const message = $('fbMsg').value.trim(), email = $('fbEmail').value.trim();
+    if (!message) return fbErr('Type your feedback first.', 'fbMsg');
+    if (email && !emailOk(email)) return fbErr('That email doesn’t look right. Fix it, or leave it blank.', 'fbEmail');
+    if (!ENDPOINT) return fbErr('Feedback isn’t turned on yet.');
+    const btn = $('fbSend');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    api({ action: 'feedback', tool: TOOL_NAME, message, email, name: state.name || '', view: currentView(), hp: $('fbHp').value })
+      .then(res => {
+        if (!res.ok) throw new Error(res.error);
+        $('fbMsg').value = '';
+        $('fbForm').hidden = true; $('fbDone').hidden = false;
+        $('fbClose').focus();
+      })
+      .catch(() => fbErr('We couldn’t send that. Check your internet connection and try again.'))
+      .finally(() => { btn.disabled = false; btn.textContent = 'Send'; });
   });
 
   // ---- Start up ----

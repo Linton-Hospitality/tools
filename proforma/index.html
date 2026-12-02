@@ -25,6 +25,10 @@ h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:400;line-height:1
 .wrap{max-width:1240px;margin:0 auto}
 header{background:var(--forest)}
 header h1{font-size:clamp(28px,4vw,36px);color:#FFF8E7}
+.hbar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:24px}
+.logo-chip{background:#FFF8E7;border-radius:8px;padding:6px 10px;display:inline-flex}.logo-chip img{height:26px;width:auto;display:block}
+.back{color:#d8dcc8;font-size:14px;font-weight:500;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.back:hover{color:#FFF8E7;text-decoration:underline}
+.logo-chip:focus-visible,.back:focus-visible{outline:2px solid #FFF8E7;outline-offset:3px}
 header p{margin:8px 0 0;max-width:62ch;color:#d8dcc8;font-size:15px}
 .grid{display:block}
 #inputs details.grp{display:block}
@@ -131,6 +135,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--rule)}
 </head>
 <body>
 <header class="band"><div class="wrap">
+<div class="hbar"><a class="logo-chip" href="/" aria-label="Ferncrest Tools home"><img src="/logo.png" alt="Ferncrest" width="84" height="26"></a><a class="back" href="/">← All tools</a></div>
 <h1>Glampground Pro Forma</h1>
 <p>A three-year projection for your glamping property. Enter your numbers below and the results and Excel download update as you go.</p>
 <div class="gate" id="gate"><label for="gname">Ferncrest franchisee? Enter your name to see our notes on each field.</label><input id="gname" autocomplete="name" placeholder="Your full name"><button type="button" id="gbtn">Show notes</button><span id="gerr" role="status" hidden></span></div>

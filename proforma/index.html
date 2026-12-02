@@ -121,6 +121,22 @@ button.alt{background:transparent;color:var(--ink);border-color:var(--rule)}
 button:focus-visible{outline:2px solid var(--mid);outline-offset:2px}
 button[disabled]{opacity:.6;cursor:wait}
 #status{font-size:14px;color:var(--mid)}
+.foot{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.foot p{margin:0;max-width:70ch}
+.fb{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 32px);border:1px solid var(--rule);border-radius:14px;padding:0;background:var(--card);color:var(--ink)}
+.fb [hidden]{display:none!important}
+.fb::backdrop{background:rgba(23,26,12,.55)}
+.fb form,.fb .fb-done{padding:22px;display:flex;flex-direction:column;gap:14px}
+.fb h2{margin:0;font-size:20px;color:var(--head)}
+.fb p{margin:0;font-size:14px;line-height:1.55}
+.fb label{display:block;font-size:14px;font-weight:500;color:var(--head);margin-bottom:6px}
+.fb textarea,.fb input[type=email]{width:100%;box-sizing:border-box;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);padding:10px 12px;font:inherit;font-size:16px}
+.fb textarea{min-height:130px;resize:vertical}
+.fb input[type=email]{height:44px}
+.fb textarea:focus,.fb input:focus{outline:2px solid var(--mid);outline-offset:1px}
+.fb .err{color:light-dark(#9B2C1F,#F09A8B);font-size:13px}
+.fb-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .export{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:20px}
 .export p{margin:4px 0 0;color:var(--muted);max-width:60ch}
 details.nested{border-top:1px solid var(--rule);padding-top:8px}
@@ -179,9 +195,27 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--rule)}
 </div>
 </div></section>
 
-<footer class="band"><div class="wrap">
-For planning only. Results depend on the numbers you enter and are not a forecast or guarantee of performance.
+<footer class="band"><div class="wrap foot">
+<p>For planning only. Results depend on the numbers you enter and are not a forecast or guarantee of performance.</p>
+<button type="button" class="alt" id="fbOpen">Send feedback</button>
 </div></footer>
+
+<dialog class="fb" id="fbDialog" aria-labelledby="fbTitle">
+<form id="fbForm" novalidate>
+<h2 id="fbTitle">Send us feedback</h2>
+<p>Tell us what’s working, what’s confusing, or what you wish this tool did. We read every note.</p>
+<div><label for="fbMsg">Your feedback</label><textarea id="fbMsg" maxlength="2000" required></textarea></div>
+<div><label for="fbEmail">Your email (optional, if you’d like a reply)</label><input id="fbEmail" type="email" autocomplete="email" inputmode="email" maxlength="200"></div>
+<input type="text" id="fbHp" class="vh" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="err" id="fbErr" role="alert" hidden></p>
+<div class="fb-actions"><button type="button" class="alt" id="fbCancel">Cancel</button><button type="submit" id="fbSend">Send</button></div>
+</form>
+<div class="fb-done" id="fbDone" hidden>
+<h2>Thanks for the note.</h2>
+<p>It’s on its way to our team.</p>
+<div class="fb-actions"><button type="button" id="fbClose">Close</button></div>
+</div>
+</dialog>
 
 <script>
 // ---------- Model and workbook (no page access; reusable on its own) ----------
@@ -500,6 +534,25 @@ $('xl').addEventListener('click',async()=>{
   else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();a.remove();say('Download started.')}
  }catch(e){say(e&&e.code==='declined'?'Download cancelled.':e&&e.message==='load'?'Could not load the Excel builder. Check your connection.':'Download did not go through. Try again.')}
  b.disabled=false;
+});
+// ---------- Feedback (same Apps Script as the budget planner; lands in its Feedback tab and Slack) ----------
+const FB_ENDPOINT='https://script.google.com/macros/s/AKfycbxtXmTuDc-A-q1qHeTMzTMC-tB3sZyHmbte6W5ARAMJc9TbiF93JveC6yImMYXbeF4Z_Q/exec';
+const fbErr=(m,f)=>{$('fbErr').textContent=m;$('fbErr').hidden=false;if(f)$(f).focus()};
+$('fbOpen').addEventListener('click',()=>{$('fbForm').hidden=false;$('fbDone').hidden=true;$('fbErr').hidden=true;$('fbDialog').showModal();$('fbMsg').focus()});
+$('fbCancel').addEventListener('click',()=>$('fbDialog').close());
+$('fbClose').addEventListener('click',()=>$('fbDialog').close());
+$('fbDialog').addEventListener('click',e=>{if(e.target===$('fbDialog'))$('fbDialog').close()});
+$('fbForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const message=$('fbMsg').value.trim(),email=$('fbEmail').value.trim();
+ if(!message)return fbErr('Type your feedback first.','fbMsg');
+ if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fbErr('That email doesn’t look right. Fix it, or leave it blank.','fbEmail');
+ const b=$('fbSend');b.disabled=true;b.textContent='Sending…';
+ fetch(FB_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'feedback',tool:'Pro Forma',message,email,name:who||'',view:'proforma',hp:$('fbHp').value})})
+  .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+  .then(res=>{if(!res.ok)throw new Error(res.error);$('fbMsg').value='';$('fbForm').hidden=true;$('fbDone').hidden=false;$('fbClose').focus()})
+  .catch(()=>fbErr('We couldn’t send that. Check your internet connection and try again.'))
+  .finally(()=>{b.disabled=false;b.textContent='Send'});
 });
 render();
 }

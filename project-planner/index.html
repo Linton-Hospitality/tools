@@ -118,6 +118,8 @@ h1, h2 { text-wrap: balance; }
 .sharebar .share-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .sharebar button { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--sage); background: var(--bg); color: var(--fg); font-size: 13px; font-weight: 500; cursor: pointer; }
 .sharebar button:hover { border-color: var(--accent); }
+.sharebar .who { flex-basis: 100%; font-size: 13px; color: var(--muted); }
+.sharebar .who .linkbtn { min-height: 0; padding: 0; border: none; border-radius: 0; background: none; color: var(--accent); }
 .sharelink { width: 100%; font-size: 12px; color: var(--fg-3); overflow-wrap: anywhere; user-select: all; }
 /* Budget bar: property name, switcher, another budget, compare */
 .budgetbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
@@ -465,6 +467,7 @@ body:has(.mobile-total.on) { padding-bottom: 72px; }
         <button type="button" id="emailLink">Email me my links</button>
       </span>
       <span class="sharelink" id="shareLink" hidden></span>
+      <span class="who"><span id="whoText"></span> <button type="button" class="linkbtn" id="startFresh">Not you? Start fresh</button></span>
     </div>
 
     <div class="notice"><strong>Planning tool only.</strong> Ranges are general guidance, not quotes or forecasts. Your costs depend on your land, market and vendors. Confirm every line with local contractors and your own consultants.</div>
@@ -999,6 +1002,7 @@ body:has(.mobile-total.on) { padding-bottom: 72px; }
     document.body.classList.add('has-budget');
     $('shareBar').hidden = !(ENDPOINT && state.id);
     $('savedNote').hidden = false;
+    $('whoText').textContent = state.name ? 'Budgets on this device belong to ' + state.name + '.' : '';
     setUrl();
     build();
     update();
@@ -1315,6 +1319,18 @@ body:has(.mobile-total.on) { padding-bottom: 72px; }
       })
       .catch(() => fbErr('We couldn’t send that. Check your internet connection and try again.'))
       .finally(() => { btn.disabled = false; btn.textContent = 'Send'; });
+  });
+
+  // ---- Start fresh: clear this browser so someone who opened another person's link can use their own email ----
+  $('startFresh').addEventListener('click', () => {
+    if (!confirm('Start fresh on this device?\n\nThis clears the budgets stored in this browser. Nothing is deleted: every budget stays saved, and you can get yours back with “Email me my link.”')) return;
+    flushSave();
+    const t0 = Date.now();
+    (function wait() {
+      if ((remoteBusy || sendQueue.length) && Date.now() - t0 < 8000) return setTimeout(wait, 200);
+      try { localStorage.removeItem(KEY); localStorage.removeItem(LIB_KEY); } catch (e) {}
+      location.replace(location.pathname);
+    })();
   });
 
   // ---- Start up ----

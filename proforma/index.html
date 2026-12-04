@@ -114,7 +114,8 @@ td.neg{color:var(--amber)}
 .g{background:var(--good)}.w{background:var(--warn)}.b{background:var(--bad)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .tabs button{background:transparent;color:var(--ink);border-color:var(--rule)}
-.tabs button[aria-selected=true]{background:var(--forest);color:#FFF8E7;border-color:var(--forest)}
+.modebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:14px;font-size:14px;color:var(--head)}.modebar small{width:100%}.modebar .tabs{margin:0}
+.tabs button[aria-pressed=true],.tabs button[aria-selected=true]{background:var(--forest);color:#FFF8E7;border-color:var(--forest)}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
 button{font:600 14px Inter,sans-serif;letter-spacing:.7px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--forest);background:var(--forest);color:#FFF8E7;cursor:pointer}
 button.alt{background:transparent;color:var(--ink);border-color:var(--rule)}
@@ -226,17 +227,17 @@ const YRS=3,ALOS=2.2;// average nights per stay, used to turn per-stay costs int
 const D={om:5,oy:2027,units:0,a1:0,a2:0,a3:0,o1:0,o2:0,o3:0,anc:0,
  m1:0,m2:0,m3:0,m4:0,m5:0,m6:0,m7:0,m8:0,m9:0,m10:0,m11:0,m12:0,
  roy:7,brand:3,fees:3.5,rm1:0,rm2:0,rm3:0,util:0,mkt1:0,mkt2:0,mkt3:0,res:0,hk:0,lau:0,
- sh:0,sw:0,ins:0,tax:0,tech:8400,acct:0,expg:3,cost:0,eq:0,rate:0,am:0,io:0};
+ sh:0,sw:0,gm:0,ins:0,tax:0,tech:8400,cc:40,acct:0,lic:0,soft:0,resv:0,amen:0,cogs:0,expg:3,cost:0,eq:0,rate:0,am:0,io:0,mode:'fr'};
 // Groups -> sections -> fields. Field: [key,label,unit,note,flag]. A section marked 'under' stacks under the one before it.
 const G=[
  ['Revenue','rev',[
-  ['Timing and rates',[['OPEN'],['units','Units','#'],['ADR'],['anc','Add-on revenue','%','Hot tubs, firewood, packages, as a % of lodging revenue.']]],
+  ['Timing and rates',[['OPEN'],['units','Units','#'],['ADR'],['anc','Camp store and add-on sales','%','Firewood, snacks, supplies and packages, as a % of lodging revenue.']]],
   ['Occupancy',[['OCC'],['MOCC']]]]],
  ['Operating costs','cost',[
-  ['Scales with revenue',[['roy','Royalty','%'],['brand','Brand fund','%'],['fees','Card processing fees','%'],['RM'],['util','Utilities','%','Electric, water, propane, trash and internet.'],['MKT']]],
+  ['Scales with revenue',[['roy','Royalty','%'],['brand','Brand fund','%'],['fees','Card processing fees','%'],['RM'],['util','Utilities','%','Electric, water, propane, trash and internet.'],['MKT'],['amen','Guest amenities','%','Coffee, toiletries and welcome items, as a % of revenue.'],['cogs','Camp store cost of goods','%','What you pay for what you sell, as a % of camp store and add-on sales.']]],
   ['Set aside (below NOI)',[['res','Replacement reserve','%','Set aside for future dome, deck and equipment replacement. Not counted in NOI or debt coverage.']],'under'],
   ['Per stay',[['hk','Housekeeping','$','Cleaner labor and supplies to turn over one stay.'],['lau','Laundry','$','Linens and towels for one stay.']]],
-  ['Fixed',[['STAFF'],['ins','Insurance','$','Get a quote from your insurance broker.','m'],['tax','Property tax','$','Depends on your county. Ask the assessor how the land and improvements will be taxed.','m'],['tech','Ferncrest tech fee','$','','m'],['acct','Accounting and professional fees','$','Bookkeeping, tax prep and legal.','m'],['expg','Annual cost increase','%','General inflation on costs each year.']],'under']]],
+  ['Fixed',[['STAFF'],['gm','General manager','$','If you plan to hire a GM, enter the yearly salary plus payroll taxes and benefits. Leave blank if you will run the property yourself.','m'],['ins','Insurance','$','Get a quote from your insurance broker.','m'],['tax','Property tax','$','Depends on your county. Ask the assessor how the land and improvements will be taxed.','m'],['tech','Ferncrest tech fee','$','Reservation system, booking engine and guest software.','m'],['cc','Ferncrest call center, per unit per month','$','Covers guest communications and reservations. Multiplied by your number of units.','cc'],['soft','Booking and property software','$','Reservation system, booking engine and channel tools. Yearly cost.','m'],['resv','Reservations and guest communications','$','Staff or an answering service for calls, messages and bookings. Yearly cost.','m'],['acct','Accounting and professional fees','$','Bookkeeping, tax prep and legal.','m'],['lic','Licenses and permits','$','Business license, lodging or short-term rental registration, and health or fire permits. Yearly cost.','m'],['expg','Annual cost increase','%','General inflation on costs each year.']],'under']]],
  ['Financing','fin',[
   ['Loan',[['cost','Total project cost','$','Use the total from the Budget Planner.'],['eq','Equity / down payment','%'],['rate','Interest rate','%','From your lender\'s term sheet.',0.25]]],
   ['Terms',[['am','Amortization','yrs','From your lender\'s term sheet.'],['io','Interest-only period','mo','Months of interest-only payments after opening.']]]]]
@@ -247,9 +248,14 @@ const SHAPE=[18,20,32,22,25,32,46,46,29,39,26,24];
 // Sensitivity: occupancy and rate changes relative to plan
 const SOCC=[-10,-5,0,5,10],SRATE=[-10,-5,0,5,10];
 function applyMul(v,om,rm){const o={...v};for(let j=1;j<=12;j++)o['m'+j]=v['m'+j]*om;o.o2=v.o2*om;o.o3=v.o3*om;o.a1=v.a1*rm;o.a2=v.a2*rm;o.a3=v.a3*rm;return o}
-const VARK=['roy','brand','fees','util'];
+const VARK=['roy','brand','fees','util','amen'];
+// Franchise fees apply only to Ferncrest franchisees; independents enter their own software and reservations costs instead.
+const FRK=['roy','brand','tech','cc'],INDK=['soft','resv'];
+const shown=(v,k)=>v.mode==='ind'?!FRK.includes(k):!INDK.includes(k);
+const eff=v=>{const o={...v};(v.mode==='ind'?FRK:INDK).forEach(k=>o[k]=0);return o};
 const staffAnnual=v=>v.sh*52*v.sw;
-const fixedSum=v=>staffAnnual(v)+v.ins+v.tax+v.tech+v.acct;
+const ccAnnual=v=>v.units*v.cc*12;
+const fixedSum=v=>staffAnnual(v)+v.gm+v.ins+v.tax+v.tech+ccAnnual(v)+v.soft+v.resv+v.acct+v.lic;
 const ioPay=v=>v.cost*(1-v.eq/100)*v.rate/1200;
 const dsAt=(v,idx)=>idx<v.io?ioPay(v):pmt(v);
 function pmt(v){const loan=v.cost*(1-v.eq/100),r=v.rate/1200,n=v.am*12;if(loan<=0||n<=0)return 0;return r?loan*r/(1-(1+r)**-n):loan/n}
@@ -261,32 +267,32 @@ function months(v,i,occOv,adrMul=1){
  return MON.map((_,k)=>{const abs=(Math.round(v.om)||1)-1+i*12+k,cm=abs%12,cy=Math.round(v.oy)+Math.floor(abs/12),d=dim(cy,cm);
   const occ=Math.min(1,Math.max(0,v['m'+(cm+1)]/100*scale)),nights=v.units*d*occ,lodg=nights*adr,addon=lodg*v.anc/100,rev=lodg+addon;
   const o={d,cm,cy,label:MON[cm]+' '+cy,occ,nights,adr,lodg,addon,rev};VARK.forEach(k=>o[k]=rev*v[k]/100);
-  o.rm=rev*v['rm'+(i+1)]/100;o.mkt=rev*v['mkt'+(i+1)]/100;o.stays=nights/ALOS;o.night=o.stays*(v.hk+v.lau)*g;o.fixed=fixedSum(v)*g/12;
-  o.opex=VARK.reduce((a,k)=>a+o[k],0)+o.rm+o.mkt+o.night+o.fixed;
+  o.rm=rev*v['rm'+(i+1)]/100;o.mkt=rev*v['mkt'+(i+1)]/100;o.cogs=addon*v.cogs/100;o.stays=nights/ALOS;o.night=o.stays*(v.hk+v.lau)*g;o.fixed=fixedSum(v)*g/12;
+  o.opex=VARK.reduce((a,k)=>a+o[k],0)+o.rm+o.mkt+o.cogs+o.night+o.fixed;
   o.noi=rev-o.opex;o.reserve=rev*v.res/100;o.ds=dsAt(v,i*12+k);o.cf=o.noi-o.reserve-o.ds;return o});
 }
-const SUMK=['d','nights','stays','lodg','addon','rev',...VARK,'rm','mkt','night','fixed','opex','noi','reserve','ds','cf'];
+const SUMK=['d','nights','stays','lodg','addon','rev',...VARK,'rm','mkt','cogs','night','fixed','opex','noi','reserve','ds','cf'];
 function total(ms,v){const t={};SUMK.forEach(k=>t[k]=ms.reduce((a,m)=>a+m[k],0));t.occ=v.units&&t.d?t.nights/(v.units*t.d):0;t.adr=ms[0].adr;
  t.dscr=t.ds?t.noi/t.ds:Infinity;const eq=v.cost*v.eq/100;t.coc=eq?t.cf/eq:0;
  t.opexPct=t.rev?t.opex/t.rev:0;t.opexExPct=t.rev?(t.opex-t.roy-t.brand)/t.rev:0;return t}
-function model(v){const M=[...Array(YRS).keys()].map(i=>months(v,i));let cum=0,low=0,lowAt=null;
+function model(v){v=eff(v);const M=[...Array(YRS).keys()].map(i=>months(v,i));let cum=0,low=0,lowAt=null;
  M.forEach((ms,i)=>ms.forEach((m,j)=>{cum+=m.cf;m.cum=cum;if(cum<low){low=cum;lowAt=[i,j]}}));
  return {M,Y:M.map(ms=>total(ms,v)),low,lowAt}}
-function breakeven(v){const L=YRS-1,g=(1+v.expg/100)**L,adr=v['a'+YRS],avail=v.units*365,
+function breakeven(v){v=eff(v);const L=YRS-1,g=(1+v.expg/100)**L,adr=v['a'+YRS],avail=v.units*365,
  pct=(VARK.reduce((a,k)=>a+v[k],0)+v['rm'+YRS]+v['mkt'+YRS]+v.res)/100,
- per=adr*(1+v.anc/100)*(1-pct)-(v.hk+v.lau)*g/ALOS;
+ per=adr*(1+v.anc/100)*(1-pct)-adr*v.anc/100*v.cogs/100-(v.hk+v.lau)*g/ALOS;
  const dsY=[...Array(12).keys()].reduce((a,k)=>a+dsAt(v,L*12+k),0);return per>0&&avail>0?(fixedSum(v)*g+dsY)/(per*avail):Infinity}
 
 async function buildWB(ExcelJS,v,fnotes){
- const base=v,R=model(v),wb=new ExcelJS.Workbook();wb.creator='Ferncrest';wb.calcProperties.fullCalcOnLoad=true;
+ v=eff(v);const base=v,R=model(v),wb=new ExcelJS.Workbook();wb.creator='Ferncrest';wb.calcProperties.fullCalcOnLoad=true;
  const F='Arial',FOREST='FF2E350F',CREAM='FFFFF8E7',INPUT='FFEEF0E4',BLUE='FF1F4E9A';
  const MONEY='$#,##0;($#,##0)',RATE='$#,##0.00',PCT='0.0%',PCT2='0.00%',INT='#,##0';
  const fill=argb=>({type:'pattern',pattern:'solid',fgColor:{argb}});
  const band=(ws,row,n)=>{for(let c=1;c<=n;c++){const x=ws.getCell(row,c);x.fill=fill(FOREST);x.font={name:F,bold:true,color:{argb:CREAM}}}};
  const title=(ws,t,s)=>{ws.getCell('A1').value=t;ws.getCell('A1').font={name:F,bold:true,size:14,color:{argb:FOREST}};if(s){ws.getCell('A2').value=s;ws.getCell('A2').font={name:F,italic:true,size:9,color:{argb:'FF6A6D5C'}}}};
  const NOTE='All assumptions entered by the user. Illustrative only; not a prediction or guarantee of results.';
- const S=wb.addWorksheet(YRS+'-Year Summary',{views:[{state:'frozen',xSplit:1,ySplit:3}]});
  const A=wb.addWorksheet('Assumptions',{views:[{state:'frozen',ySplit:2}]});
+ const S=wb.addWorksheet(YRS+'-Year Summary',{views:[{state:'frozen',xSplit:1,ySplit:3}]});
  title(A,'Assumptions',NOTE+' Edit the shaded cells; every sheet updates.');
  A.columns=[{width:40},{width:16},{width:16},{width:60}];
  const ref={};let r=4;
@@ -302,6 +308,8 @@ async function buildWB(ExcelJS,v,fnotes){
    if(colName==='Fixed'){A.getCell('B'+(r-1)).value='Annual';A.getCell('C'+(r-1)).value='Monthly'}
    for(const f of fields){
     const k=f[0];
+    if(!shown(v,k)){ref[k]='0';if(k==='cc')ref.ccA='0';continue}
+    if(k==='cc'){input('cc','Ferncrest call center, per unit per month',v.cc,MONEY,'Covers guest communications and reservations.'+fn('cc'));calc('ccA','Ferncrest call center, annual',`${ref.cc}*${ref.units}*12`,ccAnnual(v),MONEY);const c=A.getCell('C'+(r-1));c.value={formula:`B${r-1}/12`,result:ccAnnual(v)/12};c.numFmt=MONEY;continue}
     if(k==='OPEN'){input('open','Opening month',new Date(Date.UTC(Math.round(v.oy),(Math.round(v.om)||1)-1,1)),'mmm yyyy','Year 1 is the 12 months starting here');continue}
     if(k==='ADR'){for(let y=1;y<=YRS;y++)input('a'+y,'Nightly rate, year '+y,base['a'+y],RATE,y===1?'Blended across all unit types, before add-ons and taxes.'+fn('a'):'');continue}
     if(k==='MOCC'){A.getCell('A'+r).value='Year 1 occupancy by calendar month ';A.getCell('C'+r).value='Days';r++;
@@ -337,7 +345,7 @@ async function buildWB(ExcelJS,v,fnotes){
   ['Stays (checkouts)','stays',INT,c=>`IF(${ref.alos}>0,${c}@nights/${ref.alos},0)`],
   ['Nightly rate','adr',RATE,(c,j,i)=>ref['a'+(i+1)],()=>'IF(N@nights>0,N@lodg/N@nights,B@adr)'],
   ['Lodging revenue','lodg',MONEY,c=>`${c}@nights*${c}@adr`],
-  ['Add-on revenue','addon',MONEY,c=>`${c}@lodg*${ref.anc}`],
+  ['Camp store and add-on sales','addon',MONEY,c=>`${c}@lodg*${ref.anc}`],
   ['Total revenue','rev',MONEY,c=>`${c}@lodg+${c}@addon`,null,1],
   ['Royalty','roy',MONEY,c=>`${c}@rev*${ref.roy}`],
   ['Brand fund','brand',MONEY,c=>`${c}@rev*${ref.brand}`],
@@ -345,16 +353,18 @@ async function buildWB(ExcelJS,v,fnotes){
   ['Repairs and maintenance','rm',MONEY,(c,j,i)=>`${c}@rev*${ref['rm'+(i+1)]}`],
   ['Utilities','util',MONEY,c=>`${c}@rev*${ref.util}`],
   ['Local marketing','mkt',MONEY,(c,j,i)=>`${c}@rev*${ref['mkt'+(i+1)]}`],
+  ['Guest amenities','amen',MONEY,c=>`${c}@rev*${ref.amen}`],
+  ['Camp store cost of goods','cogs',MONEY,c=>`${c}@addon*${ref.cogs}`],
   ['Housekeeping and laundry','night',MONEY,(c,j,i)=>`${c}@stays*(${ref.hk}+${ref.lau})*${g(i)}`],
-  ['Fixed costs','fixed',MONEY,(c,j,i)=>`(${ref.staff}+${ref.ins}+${ref.tax}+${ref.tech}+${ref.acct})*${g(i)}/12`],
-  ['Total operating costs','opex',MONEY,c=>`SUM(${c}@roy:${c}@fixed)`,null,1],
+  ['Fixed costs','fixed',MONEY,(c,j,i)=>`(${ref.staff}+${ref.gm}+${ref.ins}+${ref.tax}+${ref.tech}+${ref.ccA}+${ref.soft}+${ref.resv}+${ref.acct}+${ref.lic})*${g(i)}/12`],
+  ['Total operating costs','opex',MONEY,c=>`SUM(${c}@FC:${c}@fixed)`,null,1],
   ['Net operating income','noi',MONEY,c=>`${c}@rev-${c}@opex`,null,1],
   ['Debt service','ds',MONEY,(c,j,i)=>`IF(${i*12+j}<${ref.io},${ref.iopay},${ref.pmt})`],
   ['Replacement reserve','reserve',MONEY,c=>`${c}@rev*${ref.res}`],
   ['Cash flow after debt','cf',MONEY,c=>`${c}@noi-${c}@ds-${c}@reserve`,null,1],
   ['Cumulative cash flow','cum',MONEY,(c,j,i)=>j?`${L(j-1)}@cum+${c}@cf`:(i?`'Year ${i}'!M@cum+B@cf`:'B@cf'),()=>'M@cum']
- ];
- const rowOf={};ROWS.forEach((x,k)=>rowOf[x[1]]=3+k);rowOf.dscr=3+ROWS.length;
+ ].filter(x=>shown(v,x[1]));
+ const rowOf={};ROWS.forEach((x,k)=>rowOf[x[1]]=3+k);rowOf.dscr=3+ROWS.length;rowOf.FC=rowOf.roy||rowOf.fees;
  const sb=f=>f.replace(/@(\w+)/g,(_,k)=>rowOf[k]);
  const val=x=>isFinite(x)?x:0;
  R.M.forEach((ms,i)=>{
@@ -381,7 +391,7 @@ async function buildWB(ExcelJS,v,fnotes){
   if(key==='noi'||key==='cf')for(let c=1;c<=YRS+1;c++)S.getCell(sr,c).fill=fill('FFEEF0E4');sr++});
  const extra=(label,fn,res,fmt)=>{S.getCell(sr,1).value=label;R.Y.forEach((t,i)=>{const c=S.getCell(sr,2+i);c.value={formula:fn(L(i),i),result:res(t)};c.numFmt=fmt});sr++};
  extra('Operating costs, % of revenue',c=>`IF(${c}${sumRow.rev}>0,${c}${sumRow.opex}/${c}${sumRow.rev},0)`,t=>t.opexPct,PCT);
- extra('Excluding royalty + brand fund',c=>`IF(${c}${sumRow.rev}>0,(${c}${sumRow.opex}-${c}${sumRow.roy}-${c}${sumRow.brand})/${c}${sumRow.rev},0)`,t=>t.opexExPct,PCT);
+ if(v.mode!=='ind')extra('Excluding royalty + brand fund',c=>`IF(${c}${sumRow.rev}>0,(${c}${sumRow.opex}-${c}${sumRow.roy}-${c}${sumRow.brand})/${c}${sumRow.rev},0)`,t=>t.opexExPct,PCT);
  extra('Debt coverage (DSCR)',(c,i)=>`'Year ${i+1}'!N${rowOf.dscr}`,t=>isFinite(t.dscr)?t.dscr:'n/a','0.00"x"');
  extra('Cash-on-cash return',c=>`IF(${ref.equity}>0,${c}${sumRow.cf}/${ref.equity},0)`,t=>t.coc,PCT);
  // Sensitivity sheet (values at export)
@@ -421,7 +431,7 @@ const tip=(key,note)=>{const f=who&&FN[key]?FN[key]:'';const t=[note,f?'From Fer
 const sIn=(id,label)=>`<div><label for="${id}">${label}</label><div class="in"><input id="${id}" type="number" inputmode="decimal" step="any" value="${V[id]}"><span>%</span></div></div>`;
 const inp=(id,u,step='any')=>`<div class="in">${u==='$'?'<span>$</span>':''}<input id="${id}" type="number" inputmode="decimal" step="${step}" placeholder="0" value="${show(id)}">${u==='%'?'<span>%</span>':u==='yrs'?'<span>yrs</span>':u==='mo'?'<span>mo</span>':u==='hrs'?'<span>hrs</span>':''}</div>`;
 function field(id,label,u,note,flag){
- const step=typeof flag==='number'?flag:'any',mo=flag==='m'?`<small class="mo" id="mo_${id}"></small>`:'';
+ const step=typeof flag==='number'?flag:'any',mo=flag==='m'||flag==='cc'?`<small class="mo" id="mo_${id}"></small>`:'';
  return `<div class="f"><div><label for="${id}">${label}</label>${tip(id,note)}${mo}</div>${inp(id,u,step)}</div>`;
 }
 const trio=(p,label,note,u,calc1)=>`<div class="blk"><span class="bl">${label}</span>${tip(p,note)}<div class="occ">${[1,2,3].map(i=>`<div><label for="${p}${i}">Yr ${i}</label>${calc1&&i===1?`<div class="in calc"><output id="${p}1v">–</output></div>`:inp(p+i,u)}</div>`).join('')}</div></div>`;
@@ -435,9 +445,9 @@ const R1={
  STAFF:()=>`<div class="blk"><span class="bl">Grounds and maintenance staff</span>${tip('staff','Paid hours for whoever mows, fixes and keeps the site running. Use an hourly rate that includes payroll taxes. Cleaning is under housekeeping.')}<div class="occ two"><div><label for="sh">Hours per week</label>${inp('sh','hrs')}</div><div><label for="sw">Hourly rate</label>${inp('sw','$')}</div></div><small class="mo" id="mo_staff"></small></div>`
 };
 const SECNOTE={'Per stay':`The cost to service one stay. The model assumes an average stay of ${ALOS} nights.`};
-const sec=([n,fs])=>`<h3>${n}${SECNOTE[n]?tip('sec_'+n,SECNOTE[n]):''}</h3>${fs.map(f=>R1[f[0]]?R1[f[0]]():field(...f)).join('')}`;
+const sec=([n,fs])=>`<h3>${n}${SECNOTE[n]?tip('sec_'+n,SECNOTE[n]):''}</h3>${fs.filter(f=>shown(V,f[0])).map(f=>R1[f[0]]?R1[f[0]]():field(...f)).join('')}`;
 function buildInputs(){
- $('inputs').innerHTML=G.map(g=>{const cols=[];g[2].forEach(sc=>sc[2]==='under'&&cols.length?cols[cols.length-1].push(sc):cols.push([sc]));
+ $('inputs').innerHTML=`<div class="modebar"><span>Running this as</span><div class="tabs seg" id="modes">${[['fr','Ferncrest franchise'],['ind','Independent']].map(([m,l])=>`<button type="button" data-mode="${m}" aria-pressed="${V.mode===m}">${l}</button>`).join('')}</div><small>${V.mode==='ind'?'Royalty, brand fund, tech fee and call center are removed. Enter your own software and reservations costs under Fixed.':'Includes the Ferncrest royalty, brand fund, tech fee and call center. Choose Independent if you are not a Ferncrest franchisee.'}</small></div>`+G.map(g=>{const cols=[];g[2].forEach(sc=>sc[2]==='under'&&cols.length?cols[cols.length-1].push(sc):cols.push([sc]));
  return `<details class="grp ${g[1]}" open><summary>${g[0]}${g[0]==='Operating costs'?``:''}</summary><div class="cols cols${cols.length}">${cols.map(c=>`<div class="col">${c.map(sec).join('')}</div>`).join('')}</div></details>`}).join('');
  document.querySelectorAll('#inputs select#om').forEach(x=>x.value=V.om);
  $('gate').hidden=!!who;$('gon').hidden=!who;$('gwho').textContent=who?'Showing Ferncrest notes for '+who+'. Look for the notes in the (i) icons.':'';
@@ -462,10 +472,10 @@ $('gout').addEventListener('click',()=>{who=null;FN={};store.set('fc-name','');b
 
 const cls=d=>d>=1.25?'g':d>=1?'w':'b';
 const ROWS=[['Occupancy',y=>pct(y.occ)],['Average nightly rate',y=>money(y.adr)],['Occupied nights',y=>Math.round(y.nights).toLocaleString('en-US')],
- ['Lodging revenue',y=>money(y.lodg)],['Add-on revenue',y=>money(y.addon)],['Total revenue',y=>money(y.rev),'tot'],
- ['Royalty',y=>money(-y.roy)],['Brand fund',y=>money(-y.brand)],['Card processing fees',y=>money(-y.fees)],['Repairs and maintenance',y=>money(-y.rm)],
- ['Utilities',y=>money(-y.util)],['Local marketing',y=>money(-y.mkt)],['Housekeeping and laundry',y=>money(-y.night)],['Fixed costs',y=>money(-y.fixed)],
- ['Total operating costs',y=>money(-y.opex),'tot'],['Operating costs, % of revenue',y=>pct(y.opexPct,1),'sm'],['Excluding royalty + brand fund',y=>pct(y.opexExPct,1),'sm'],
+ ['Lodging revenue',y=>money(y.lodg)],['Camp store and add-on sales',y=>money(y.addon)],['Total revenue',y=>money(y.rev),'tot'],
+ ['Royalty',y=>money(-y.roy),'','fr'],['Brand fund',y=>money(-y.brand),'','fr'],['Card processing fees',y=>money(-y.fees)],['Repairs and maintenance',y=>money(-y.rm)],
+ ['Utilities',y=>money(-y.util)],['Local marketing',y=>money(-y.mkt)],['Guest amenities',y=>money(-y.amen)],['Camp store cost of goods',y=>money(-y.cogs)],['Housekeeping and laundry',y=>money(-y.night)],['Fixed costs',y=>money(-y.fixed)],
+ ['Total operating costs',y=>money(-y.opex),'tot'],['Operating costs, % of revenue',y=>pct(y.opexPct,1),'sm'],['Excluding royalty + brand fund',y=>pct(y.opexExPct,1),'sm','fr'],
  ['Net operating income',y=>money(y.noi),'tot hl'],['Debt service',y=>money(-y.ds)],['Debt coverage (DSCR)',y=>x2(y.dscr),'hl'],
  ['Replacement reserve',y=>money(-y.reserve)],['Cash flow after debt',y=>money(y.cf),'tot hl'],['Cash-on-cash return',y=>pct(y.coc,1)]];
 
@@ -491,7 +501,7 @@ function empty(list){
  $('xl').disabled=true;$('status').textContent='Enter your numbers first.';
 }
 function render(){
- G[1][2][3][1].forEach(f=>{if(f[4]==='m')$('mo_'+f[0]).textContent=V[f[0]]?money(V[f[0]]/12)+' per month':''});
+ G[1][2][3][1].forEach(f=>{const e=$('mo_'+f[0]);if(!e)return;if(f[4]==='m')e.textContent=V[f[0]]?money(V[f[0]]/12)+' per month':'';if(f[4]==='cc')e.textContent=V.cc&&V.units?`${money(V.cc*V.units)} per month for ${V.units} units, ${money(ccAnnual(V))} per year`:''});
  const sa=staffAnnual(V);$('mo_staff').textContent=sa?`${money(sa)} per year, ${money(sa/12)} per month`:'';
  const av=y1avg(V);$('stot').textContent=av>0?`Months average ${pct(av,1)} for year 1.`:'';
  [0,2].forEach(k=>$('st'+k).setAttribute('aria-selected',String(k===sy)));
@@ -504,7 +514,7 @@ function render(){
  $('kBe').textContent=isFinite(be)&&be<=1?pct(be):'Over 100%';
  $('kWc').textContent=money(-R.low);
  $('kWcL').textContent=R.lowAt?`Working capital reserve (lowest point: ${R.M[R.lowAt[0]][R.lowAt[1]].label})`:'Working capital reserve (cash stays positive)';
- $('tbl').innerHTML=`<thead><tr><th></th>${R.Y.map((_,i)=>`<th>Year ${i+1}</th>`).join('')}</tr></thead><tbody>${ROWS.map(r=>`<tr class="${r[2]||''}"><td>${r[0]}</td>${R.Y.map(y=>`<td>${r[1](y)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ $('tbl').innerHTML=`<thead><tr><th></th>${R.Y.map((_,i)=>`<th>Year ${i+1}</th>`).join('')}</tr></thead><tbody>${ROWS.filter(r=>!(V.mode==='ind'&&r[3]==='fr')).map(r=>`<tr class="${r[2]||''}"><td>${r[0]}</td>${R.Y.map(y=>`<td>${r[1](y)}</td>`).join('')}</tr>`).join('')}</tbody>`;
  const ty=R.Y[sy];
  $('sens').innerHTML=`<thead><tr><th>Nightly rate</th>${SOCC.map(o=>`<th>${o===0?'Plan':(o>0?'+':'')+o+'%'}<small>${pct(ty.occ*(1+o/100))} occ.</small></th>`).join('')}</tr></thead><tbody>${SRATE.map(rr=>`<tr><td>${rr===0?'Plan':(rr>0?'+':'')+rr+'%'} (${money(V['a'+(sy+1)]*(1+rr/100))})</td>${SOCC.map(o=>{const d=model(applyMul(V,1+o/100,1+rr/100)).Y[sy].dscr;return `<td class="${isFinite(d)?cls(d):''}${o===0&&rr===0?' plan':''}">${x2(d)}</td>`}).join('')}</tr>`).join('')}</tbody>`;
  drawChart();
@@ -518,7 +528,8 @@ document.addEventListener('input',e=>{
  store.set(KEY,JSON.stringify(V));render();
 });
 $('stabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sy=+b.id.slice(2);render()}});
-$('clr').addEventListener('click',()=>{V={...D};store.set(KEY,JSON.stringify(V));document.querySelectorAll('#inputs input').forEach(i=>{i.value=show(i.id)});$('om').value=V.om;render()});
+$('clr').addEventListener('click',()=>{V={...D};store.set(KEY,JSON.stringify(V));buildInputs();render()});
+$('inputs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b||V.mode===b.dataset.mode)return;V.mode=b.dataset.mode;store.set(KEY,JSON.stringify(V));buildInputs();render()});
 
 const say=t=>{$('status').textContent=t};
 let xlLib=null;

@@ -542,7 +542,7 @@ body:has(.mobile-total.on) { padding-bottom: 72px; }
       <button type="button" class="btn-ghost" id="sumBack">← Back to my budget</button>
       <div class="right">
         <label class="sum-check"><input type="checkbox" id="sumHideEmpty"> Hide lines with no cost yet</label>
-        <a class="btn-line" href="/proforma/">Run a pro forma with this total →</a>
+        <a class="btn-line" href="/proforma/" id="toProforma">Run a pro forma with this total →</a>
         <button type="button" class="btn-primary" id="sumPrint">Print or save as PDF</button>
       </div>
     </div>
@@ -977,6 +977,8 @@ body:has(.mobile-total.on) { padding-bottom: 72px; }
   $('sumBack').addEventListener('click', () => { $('summaryView').hidden = true; $('budgetView').hidden = false; syncMobileBar(); window.scrollTo(0, 0); });
   $('sumHideEmpty').addEventListener('change', renderSummary);
   $('sumPrint').addEventListener('click', () => window.print());
+  // Hand the budget total to the Pro Forma (same site, so it can read this).
+  $('toProforma').addEventListener('click', () => { try { localStorage.setItem('fc-budget-handoff', JSON.stringify({ id: state.id || '', prop: state.prop || '', total: lastSummary.total || 0 })); } catch (e) {} });
   // Printing from the budget screen also prints the clean summary.
   window.addEventListener('beforeprint', () => { if (document.body.classList.contains('has-budget')) renderSummary(); });
 

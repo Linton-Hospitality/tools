@@ -31,6 +31,20 @@ header h1{font-size:clamp(28px,4vw,36px);color:#FFF8E7}
 .logo-chip:focus-visible,.back:focus-visible{outline:2px solid #FFF8E7;outline-offset:3px}
 header p{margin:8px 0 0;max-width:62ch;color:#d8dcc8;font-size:15px}
 .grid{display:block}
+body.gated [data-tool]{display:none!important}
+.start{max-width:640px;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:24px;display:grid;gap:14px}
+.start[hidden],[hidden]{display:none!important}
+.start h2{margin:0}.start p{margin:0;font-size:15px}.start .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.start .two{grid-template-columns:minmax(0,1fr)}}
+.start label{display:block;font-size:14px;margin-bottom:4px;color:var(--head)}
+.start input{width:100%;height:46px;border:1px solid var(--rule);border-radius:6px;background:#FFFDF9;color:var(--head);font:16px Inter,sans-serif;padding:0 12px}
+.start input:focus{outline:2px solid var(--mid);outline-offset:1px}
+.start small{font-size:13px}.start .row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.errmsg{color:#9B2C1F;font-size:14px;margin:0}.okmsg{color:var(--mid);font-size:14px;margin:0}
+.hnote{margin-top:14px!important;font-size:14px!important;color:#FFF8E7!important}
+.bhint{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:-2px}
+.bhint button{min-height:36px;padding:0 12px;font-size:13px;letter-spacing:0;font-weight:500;background:transparent;color:var(--mid);border-color:var(--rule)}
+.bar0 .acct{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 #inputs details.grp{display:block}
 .bar0{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:13px;color:var(--muted)}
 .bar0 button{min-height:36px;padding:0 14px}
@@ -54,12 +68,6 @@ button.tip:hover::after,button.tip:focus::after{content:attr(data-tip);position:
 .res{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
 .res .rhead{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}.res .rhead h2{margin:0}
 .res .rhead small{width:100%}.seg{margin:0}.seg button{min-height:36px;padding:0 14px}
-.gate{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0 4px;font-size:14px;color:#d8dcc8}
-.gate[hidden]{display:none}
-.gate input{height:40px;border-radius:6px;border:1px solid #6b7350;background:#FFF8E7;color:#2E350F;font:16px Inter,sans-serif;padding:0 10px;width:220px;max-width:100%}
-.gate button{min-height:40px;background:#FFF8E7;color:#2E350F;border-color:#FFF8E7}
-.gate .lnk{background:transparent;color:#FFF8E7;border:0;text-decoration:underline;padding:0 4px;letter-spacing:0;font-weight:500}
-#gerr{color:#f1d3b7;width:100%}
 .senswrap{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:16px}
 .h3{font-family:"Playfair Display",Georgia,serif;font-weight:400;font-size:20px;color:var(--head);margin:0}
 .sens th small{font-weight:400}
@@ -150,19 +158,28 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--rule)}
 @media(prefers-reduced-motion:no-preference){.bar{transition:height .25s,y .25s}}
 </style>
 </head>
-<body>
+<body class="gated">
 <header class="band"><div class="wrap">
 <div class="hbar"><a class="logo-chip" href="/" aria-label="Ferncrest Tools home"><img src="/logo.png" alt="Ferncrest" width="84" height="26"></a><a class="back" href="/">← All tools</a></div>
 <h1>Glampground Pro Forma</h1>
 <p>A three-year projection for your glamping property. Enter your numbers below and the results and Excel download update as you go.</p>
-<div class="gate" id="gate"><label for="gname">Ferncrest franchisee? Enter your name to see our notes on each field.</label><input id="gname" autocomplete="name" placeholder="Your full name"><button type="button" id="gbtn">Show notes</button><span id="gerr" role="status" hidden></span></div>
-<div class="gate" id="gon" hidden><span id="gwho"></span><button type="button" class="lnk" id="gout">Hide franchisee notes</button></div>
+<p class="hnote" id="hnote" hidden></p>
 </div></header>
 
 <main class="band"><div class="wrap grid">
-<div class="bar0"><span>Your entries save in this browser.</span><button type="button" class="alt" id="clr">Clear all</button></div>
-<section id="inputs" aria-label="Assumptions"></section>
-<section class="res" aria-live="polite" aria-label="Results">
+<p id="loading" class="sub" hidden>Loading your pro forma…</p>
+<form class="start" id="start" hidden novalidate>
+<h2>Start your pro forma</h2>
+<p>We save your numbers so you can come back on any device, and email you a private link. Use the same email as your Budget Planner to keep your budget and pro forma together.</p>
+<div class="two"><div><label for="sName">Your name</label><input id="sName" autocomplete="name" maxlength="100" required></div><div><label for="sEmail">Email</label><input id="sEmail" type="email" autocomplete="email" inputmode="email" maxlength="200" required></div></div>
+<small>We save your name, email and numbers. Anyone with your link can view and edit your pro forma, so keep it private.</small>
+<p class="errmsg" id="sErr" role="alert" hidden></p>
+<div class="row"><button type="submit" id="sGo">Start</button><button type="button" class="alt" id="sLinks">Already started? Email me my links</button></div>
+<p class="okmsg" id="sOk" role="status" hidden></p>
+</form>
+<div class="bar0" data-tool><span class="acct"><span id="acct" role="status"></span><span id="saveNote"></span></span><span class="acct"><button type="button" class="alt" id="links">Email me my links</button><button type="button" class="alt" id="clr">Clear numbers</button><button type="button" class="alt" id="out">Start over on this device</button></span></div>
+<section id="inputs" aria-label="Assumptions" data-tool></section>
+<section class="res" aria-live="polite" aria-label="Results" data-tool>
 <div class="rhead"><h2>Results</h2></div>
 <div class="kpis">
 <div class="k big"><b id="kD1">–</b><span>Debt coverage (DSCR), year 1</span><br><span id="kP1" class="pill"></span></div>
@@ -182,13 +199,13 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--rule)}
 </section>
 </div></main>
 
-<section class="band" style="padding-top:0"><div class="wrap">
+<section class="band" style="padding-top:0" data-tool><div class="wrap">
 <h2>Three-year projection</h2>
 <p class="sub">Debt coverage is net operating income divided by debt service. The replacement reserve is taken out after that. Monthly statements are in the Excel download.</p>
 <div class="scroll"><table id="tbl"></table></div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
+<section class="band" style="padding-top:0" data-tool><div class="wrap">
 <div class="export">
 <div><h2 style="font-size:24px">Excel download</h2>
 <p>Includes a 3-year summary, your assumptions, monthly statements for each year and the sensitivity test. It's all formulas, so you can keep editing in Excel. For Google Sheets, upload the file to Google Drive.</p></div>
@@ -422,9 +439,13 @@ const pct=(n,d=0)=>(n*100).toFixed(d)+'%';
 const x2=n=>isFinite(n)?n.toFixed(2)+'x':'n/a';
 const kfmt=v=>Math.abs(v)>=1e6?(v<0?'-':'')+'$'+(Math.abs(v)/1e6).toFixed(1)+'M':(v<0?'-':'')+'$'+Math.round(Math.abs(v)/1e3)+'K';
 const show=id=>V[id]?V[id]:'';
-// Extra notes for franchisees, unlocked by the name box. Add text here keyed by field id, e.g. hk:'...'. The name box only appears once this has entries.
-// Franchisee notes come from the ferncrest-tools-api Vercel project after the name is checked on the server.
-const NOTES_API='https://ferncrest-tools-api.vercel.app/api/franchisee-notes';
+// Saving, emailed links and franchisee notes all go through the same Apps Script as the Budget Planner.
+// Notes come back only when the pro forma was opened from the emailed link (?p=id&k=key) and the email is on the Franchisees tab.
+const API='https://script.google.com/macros/s/AKfycbxtXmTuDc-A-q1qHeTMzTMC-tB3sZyHmbte6W5ARAMJc9TbiF93JveC6yImMYXbeF4Z_Q/exec';
+const ACCT='fc-pf-acct',HANDOFF='fc-budget-handoff',PLANNER_KEY='ferncrest-budget-v3',HEX=/^[a-f0-9]{32}$/;
+const api=body=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+const readJSON=k=>{try{return JSON.parse(store.get(k)||'null')}catch(e){return null}};
+let acct=readJSON(ACCT),verified=false,budgets=[];
 let who=null,FN={};
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const tip=(key,note)=>{const f=who&&FN[key]?FN[key]:'';const t=[note,f?'From Ferncrest: '+f:''].filter(Boolean).join('\n\n');return t?`<button type="button" class="tip" aria-label="More info" data-tip="${esc(t)}">i</button>`:''};
@@ -450,25 +471,13 @@ function buildInputs(){
  $('inputs').innerHTML=`<div class="modebar"><span>Running this as</span><div class="tabs seg" id="modes">${[['fr','Ferncrest franchise'],['ind','Independent']].map(([m,l])=>`<button type="button" data-mode="${m}" aria-pressed="${V.mode===m}">${l}</button>`).join('')}</div><small>${V.mode==='ind'?'Royalty, brand fund, tech fee and call center are removed. Enter your own software and reservations costs under Fixed.':'Includes the Ferncrest royalty, brand fund, tech fee and call center. Choose Independent if you are not a Ferncrest franchisee.'}</small></div>`+G.map(g=>{const cols=[];g[2].forEach(sc=>sc[2]==='under'&&cols.length?cols[cols.length-1].push(sc):cols.push([sc]));
  return `<details class="grp ${g[1]}" open><summary>${g[0]}${g[0]==='Operating costs'?``:''}</summary><div class="cols cols${cols.length}">${cols.map(c=>`<div class="col">${c.map(sec).join('')}</div>`).join('')}</div></details>`}).join('');
  document.querySelectorAll('#inputs select#om').forEach(x=>x.value=V.om);
- $('gate').hidden=!!who;$('gon').hidden=!who;$('gwho').textContent=who?'Showing Ferncrest notes for '+who+'. Look for the notes in the (i) icons.':'';
+ const hn=$('hnote');hn.hidden=false;
+ if(who)hn.textContent='Showing Ferncrest notes in the (i) icons.';
+ else if(acct&&acct.id&&!verified)hn.textContent='Ferncrest franchisee? Open your pro forma from the link we emailed you to see our notes on each field.';
+ else hn.hidden=true;
+ const cf=$('cost')&&$('cost').closest('.f');if(cf&&!$('bhint'))cf.insertAdjacentHTML('afterend','<div class="bhint" id="bhint"></div>');
 }
 buildInputs();
-async function unlock(name,quiet){
- const err=$('gerr'),btn=$('gbtn');
- if(!name){if(!quiet){err.hidden=false;err.textContent='Enter your name to continue.'}return}
- btn.disabled=true;if(!quiet){err.hidden=false;err.textContent='Checking…'}
- try{
-  const r=await fetch(NOTES_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});
-  const j=r.ok?await r.json():null;
-  if(j&&j.ok&&j.notes){who=name;FN=j.notes;store.set('fc-name',name);err.hidden=true;buildInputs();render()}
-  else{store.set('fc-name','');if(!quiet){err.textContent="We couldn't find that name. Contact your Ferncrest development lead."}}
- }catch(e){if(!quiet){err.textContent="Couldn't check right now. Try again in a minute."}}
- btn.disabled=false;
-}
-$('gbtn').addEventListener('click',()=>unlock($('gname').value.trim()));
-$('gname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();unlock($('gname').value.trim())}});
-$('gout').addEventListener('click',()=>{who=null;FN={};store.set('fc-name','');buildInputs();render()});
-{const saved=store.get('fc-name');if(saved)unlock(saved,true)}
 
 const cls=d=>d>=1.25?'g':d>=1?'w':'b';
 const ROWS=[['Occupancy',y=>pct(y.occ)],['Average nightly rate',y=>money(y.adr)],['Occupied nights',y=>Math.round(y.nights).toLocaleString('en-US')],
@@ -505,6 +514,7 @@ function render(){
  const sa=staffAnnual(V);$('mo_staff').textContent=sa?`${money(sa)} per year, ${money(sa/12)} per month`:'';
  const av=y1avg(V);$('stot').textContent=av>0?`Months average ${pct(av,1)} for year 1.`:'';
  [0,2].forEach(k=>$('st'+k).setAttribute('aria-selected',String(k===sy)));
+ budgetHint();
  const miss=need();if(miss.length)return empty(miss);
  $('xl').disabled=false;if($('status').textContent==='Enter your numbers first.')$('status').textContent='';
  R=model(V);const yl=R.Y[YRS-1],y1=R.Y[0],be=breakeven(V);
@@ -525,11 +535,11 @@ document.addEventListener('input',e=>{
  const id=e.target.id,n=parseFloat(e.target.value);V[id]=isFinite(n)?n:0;
  if(id==='o1'){const avgS=DAYS.reduce((a,d,j)=>a+d*SHAPE[j],0)/365;SHAPE.forEach((p,j)=>{const x=V.o1>0?Math.min(100,Math.round(V.o1*p/avgS*10)/10):0;V['m'+(j+1)]=x;$('m'+(j+1)).value=x||''})}
  else if(/^m\d+$/.test(id)){const av=Math.round(y1avg(V)*1000)/10;V.o1=av;$('o1').value=av||''}
- store.set(KEY,JSON.stringify(V));render();
+ store.set(KEY,JSON.stringify(V));render();queueSave();
 });
 $('stabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sy=+b.id.slice(2);render()}});
-$('clr').addEventListener('click',()=>{V={...D};store.set(KEY,JSON.stringify(V));buildInputs();render()});
-$('inputs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b||V.mode===b.dataset.mode)return;V.mode=b.dataset.mode;store.set(KEY,JSON.stringify(V));buildInputs();render()});
+$('clr').addEventListener('click',()=>{if(!confirm('Clear all your numbers?\n\nThis resets every field to blank. Brand fees go back to their standard amounts.'))return;V={...D};store.set(KEY,JSON.stringify(V));buildInputs();render();queueSave()});
+$('inputs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b||V.mode===b.dataset.mode)return;V.mode=b.dataset.mode;store.set(KEY,JSON.stringify(V));buildInputs();render();queueSave()});
 
 const say=t=>{$('status').textContent=t};
 let xlLib=null;
@@ -549,7 +559,7 @@ $('xl').addEventListener('click',async()=>{
 // ---------- Feedback (same Apps Script as the budget planner; lands in its Feedback tab and Slack) ----------
 const FB_ENDPOINT='https://script.google.com/macros/s/AKfycbxtXmTuDc-A-q1qHeTMzTMC-tB3sZyHmbte6W5ARAMJc9TbiF93JveC6yImMYXbeF4Z_Q/exec';
 const fbErr=(m,f)=>{$('fbErr').textContent=m;$('fbErr').hidden=false;if(f)$(f).focus()};
-$('fbOpen').addEventListener('click',()=>{$('fbForm').hidden=false;$('fbDone').hidden=true;$('fbErr').hidden=true;$('fbDialog').showModal();$('fbMsg').focus()});
+$('fbOpen').addEventListener('click',()=>{if(!$('fbEmail').value&&acct&&acct.email)$('fbEmail').value=acct.email;$('fbForm').hidden=false;$('fbDone').hidden=true;$('fbErr').hidden=true;$('fbDialog').showModal();$('fbMsg').focus()});
 $('fbCancel').addEventListener('click',()=>$('fbDialog').close());
 $('fbClose').addEventListener('click',()=>$('fbDialog').close());
 $('fbDialog').addEventListener('click',e=>{if(e.target===$('fbDialog'))$('fbDialog').close()});
@@ -559,13 +569,72 @@ $('fbForm').addEventListener('submit',e=>{
  if(!message)return fbErr('Type your feedback first.','fbMsg');
  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fbErr('That email doesn’t look right. Fix it, or leave it blank.','fbEmail');
  const b=$('fbSend');b.disabled=true;b.textContent='Sending…';
- fetch(FB_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'feedback',tool:'Pro Forma',message,email,name:who||'',view:'proforma',hp:$('fbHp').value})})
+ fetch(FB_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'feedback',tool:'Pro Forma',message,email,name:(acct&&acct.name)||'',view:'proforma',hp:$('fbHp').value})})
   .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
   .then(res=>{if(!res.ok)throw new Error(res.error);$('fbMsg').value='';$('fbForm').hidden=true;$('fbDone').hidden=false;$('fbClose').focus()})
   .catch(()=>fbErr('We couldn’t send that. Check your internet connection and try again.'))
   .finally(()=>{b.disabled=false;b.textContent='Send'});
 });
-render();
+// ---------- Account: start, open from link, autosave ----------
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const setAcct=a=>{acct=a;store.set(ACCT,a?JSON.stringify(a):'')};
+const note=t=>{$('saveNote').textContent=t};
+function summary(){let Rm=null;try{if(!need().length)Rm=model(V)}catch(e){}const y1=Rm&&Rm.Y[0],y3=Rm&&Rm.Y[YRS-1],d=x=>x&&isFinite(x.dscr)?x.dscr:null;
+ return {mode:V.mode,units:V.units,cost:V.cost,rev1:y1?y1.rev:0,noi1:y1?y1.noi:0,dscr1:d(y1),rev3:y3?y3.rev:0,noi3:y3?y3.noi:0,dscr3:d(y3)}}
+let saveT=null,saving=false,again=false;
+function queueSave(){if(!acct||!HEX.test(acct.id||''))return;note('Saving…');clearTimeout(saveT);saveT=setTimeout(doSave,1500)}
+function doSave(){if(saving){again=true;return}saving=true;
+ api({action:'pf_save',id:acct.id,state:V,summary:summary(),budget:V.budget||''})
+  .then(res=>{if(!res.ok)throw new Error(res.error);note('Saved')})
+  .catch(()=>note('Couldn’t save just now. Your numbers are kept on this device and will save with your next change.'))
+  .finally(()=>{saving=false;if(again){again=false;doSave()}})}
+function showWho(){ $('acct').textContent=acct&&acct.email?'Signed in as '+(acct.name?acct.name+', ':'')+acct.email+'.':'' }
+function showTool(){document.body.classList.remove('gated');$('start').hidden=true;$('loading').hidden=true;showWho();buildInputs();render()}
+function showStart(msg){document.body.classList.add('gated');$('loading').hidden=true;$('start').hidden=false;$('hnote').hidden=true;
+ const pl=readJSON(PLANNER_KEY)||{};$('sName').value=(acct&&acct.name)||pl.name||'';$('sEmail').value=(acct&&acct.email)||pl.email||'';
+ $('sErr').hidden=!msg;$('sErr').textContent=msg||''}
+function budgetHint(){const el=$('bhint');if(!el)return;const h=readJSON(HANDOFF),list=[];const seen={};
+ [h].concat(budgets).forEach(b=>{if(b&&b.total>0&&!seen[b.id||'x']){seen[b.id||'x']=1;list.push(b)}});
+ el.innerHTML=list.filter(b=>Math.round(b.total)!==Math.round(V.cost)).slice(0,3).map((b,i)=>`<button type="button" data-bi="${i}">Use budget total${b.prop?' for '+esc(b.prop):''}: ${money(b.total)}</button>`).join('');
+ el.onclick=e=>{const t=e.target.closest('[data-bi]');if(!t)return;const b=list.filter(b=>Math.round(b.total)!==Math.round(V.cost))[+t.dataset.bi];
+  V.cost=Math.round(b.total);if(b.id)V.budget=b.id;$('cost').value=V.cost;store.set(KEY,JSON.stringify(V));render();queueSave()}}
+function openPF(id,key){
+ document.body.classList.add('gated');$('start').hidden=true;$('loading').hidden=false;
+ api({action:'pf_load',id,key:key||''}).then(res=>{
+  if(!res.ok){setAcct(null);return showStart('We couldn’t find a pro forma for that link. Start a new one below, or have your links emailed to you.')}
+  V={...D,...(res.state||{})};store.set(KEY,JSON.stringify(V));
+  verified=!!res.verified;budgets=res.budgets||[];FN=res.notes||{};who=res.notes?res.name:null;
+  setAcct({id,key:verified?key:'',name:res.name,email:res.email});
+  try{history.replaceState(null,'','?p='+id)}catch(e){}
+  showTool();note('Saved')
+ }).catch(()=>{ // offline or server error: keep working on this device's copy
+  if(acct&&acct.id===id){showTool();note('Couldn’t reach the server. Your numbers are kept on this device for now.')}
+  else showStart('We couldn’t open that link just now. Check your connection and try again.')});
+}
+$('start').addEventListener('submit',e=>{e.preventDefault();
+ const name=$('sName').value.trim(),email=$('sEmail').value.trim().toLowerCase(),err=m=>{$('sErr').textContent=m;$('sErr').hidden=false};
+ if(!name){err('Enter your name.');return $('sName').focus()}
+ if(!emailOk(email)){err('Enter a valid email so we can send you your link.');return $('sEmail').focus()}
+ const h=readJSON(HANDOFF);if(h&&h.total>0&&!V.cost){V.cost=Math.round(h.total);if(h.id)V.budget=h.id}
+ const b=$('sGo');b.disabled=true;b.textContent='Starting…';$('sErr').hidden=true;
+ api({action:'pf_create',name,email,state:V,summary:summary(),budget:V.budget||'',prop:(h&&h.prop)||''}).then(res=>{
+  if(!res.ok||!HEX.test(res.id||''))throw new Error(res.error);
+  setAcct({id:res.id,key:'',name,email});store.set(KEY,JSON.stringify(V));
+  try{history.replaceState(null,'','?p='+res.id)}catch(e){}
+  showTool();note('We emailed your private link to '+email+'. Your numbers save automatically.')
+ }).catch(()=>err('We couldn’t start your pro forma just now. Check your connection and try again.'))
+ .finally(()=>{b.disabled=false;b.textContent='Start'})});
+const sendLinks=(email,msgEl)=>{api({action:'resend',email}).catch(()=>{});msgEl('If we have anything saved for '+email+', we just emailed you the links. It can take a few minutes to arrive.')};
+$('sLinks').addEventListener('click',()=>{const email=$('sEmail').value.trim().toLowerCase();
+ if(!emailOk(email)){$('sErr').textContent='Enter your email above, then click “Email me my links.”';$('sErr').hidden=false;return $('sEmail').focus()}
+ $('sErr').hidden=true;sendLinks(email,t=>{$('sOk').textContent=t;$('sOk').hidden=false})});
+$('links').addEventListener('click',()=>{if(acct&&acct.email)sendLinks(acct.email,note)});
+$('out').addEventListener('click',()=>{if(!confirm('Start over on this device?\n\nThis clears the pro forma stored in this browser. Nothing is deleted: it stays saved, and you can get its link by email any time.'))return;
+ setAcct(null);store.set(KEY,'');location.href=location.pathname});
+{const q=new URLSearchParams(location.search),qp=(q.get('p')||'').toLowerCase(),qk=(q.get('k')||'').toLowerCase();
+ if(HEX.test(qp))openPF(qp,HEX.test(qk)?qk:(acct&&acct.id===qp?acct.key:''));
+ else if(acct&&HEX.test(acct.id||''))openPF(acct.id,acct.key);
+ else showStart('');}
 }
 }
 </script>

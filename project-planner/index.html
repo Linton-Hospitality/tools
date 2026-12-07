@@ -467,7 +467,7 @@ body:has(.mobile-total.on) { padding-bottom: 72px; }
         <button type="button" id="emailLink">Email me my links</button>
       </span>
       <span class="sharelink" id="shareLink" hidden></span>
-      <span class="who"><span id="whoText"></span> <button type="button" class="linkbtn" id="startFresh">Not you? Start fresh</button></span>
+      <span class="who"><button type="button" class="linkbtn" id="startFresh">Start over on this device</button></span>
     </div>
 
     <div class="notice"><strong>Planning tool only.</strong> Ranges are general guidance, not quotes or forecasts. Your costs depend on your land, market and vendors. Confirm every line with local contractors and your own consultants.</div>
@@ -649,10 +649,10 @@ body:has(.mobile-total.on) { padding-bottom: 72px; }
     { id: 'units', name: 'Units', color: '#3D4A1A', blurb: 'Domes and cabins, and everything each one needs',
       tip: 'Enter how many domes and cabins you plan. Together they set your unit count, and every per-unit cost in your budget multiplies by it. Add bath pods if you are including private bathrooms.',
       lines: [
-        { id: 'un1', name: 'Domes', basis: 'u', qty: true, drivers: 'Dome size (5M, 7M or 9M), window and door packages, insulation. Product only, not delivery or installation', range: { usd: [10000, 30000] } },
-        { id: 'un4', name: 'Cabins', basis: 'u', qty: true, drivers: 'Studio to two-bedroom, finish level, custom requests. Product only, not delivery or installation', range: { usd: [35000, 110000] } },
+        { id: 'un1', name: 'Domes', basis: 'u', qty: true, drivers: 'Dome size (5M, 7M or 9M), window and door packages, insulation. Product only, not delivery or building it on site. Guest domes only: a shared community dome goes under Guest Amenities', range: { usd: [10000, 30000] } },
+        { id: 'un4', name: 'Cabins', basis: 'u', qty: true, drivers: 'Studio to two-bedroom, finish level, custom requests. Product only, not delivery or setup', range: { usd: [35000, 110000] } },
         { id: 'un6', name: 'Bath pods', basis: 'u', per: 'pod', qty: true, drivers: 'Standard or ADA size, plus add-ons ($2,000 to $5,000 per pod). Ferncrest pricing; other suppliers vary. Product only, not installation or plumbing. Not counted in your unit count', range: { usd: [20000, 25000], suffix: ' per pod, before add-ons' } },
-        { id: 'un5', name: 'Delivery and installation', basis: 'u', drivers: 'Domes or cabins, freight distance, truck access to each site, installation crew travel', range: { usd: [750, 6000], tierLabel: '. For full turnkey delivery and installation:', tiers: [['Domes', 750, 1500], ['Cabins', 4000, 6000]] } },
+        { id: 'un5', name: 'Delivery and setup', basis: 'u', drivers: 'Domes ship as a kit, so their range is freight only. Add your crew’s quote to build each dome on its platform. Cabins arrive built, so their range covers delivery and setting each one in place. Then freight distance, truck access to each site and crew travel', range: { usd: [750, 6000], tierLabel: ':', tiers: [['Domes, freight only', 750, 1500], ['Cabins, delivered and set', 4000, 6000]] } },
         { id: 'site2', name: 'Leveling, platforms and electrical hookups', basis: 'u', drivers: 'Dome size is the biggest driver, then slope at each site, trench distance and rock', range: { usd: [10000, 50000], tierLabel: ', depending on dome size:', tiers: [['5M dome', 10000, 26000], ['7M dome', 15000, 39000], ['9M dome', 20000, 50000]] } },
         { id: 'un2', name: 'Mini-split HVAC', basis: 'u', drivers: 'Climate zone, unit size, number of indoor heads, electrical capacity', range: { usd: [3500, 8000] } },
         { id: 'un3', name: 'Interior FF&E', basis: 'u', drivers: 'Unit size, bed and furniture tier, linens, decor, kitchenette. Higher-end furnishings can run above this range', range: { usd: [3500, 7000] } },
@@ -661,8 +661,9 @@ body:has(.mobile-total.on) { padding-bottom: 72px; }
       tip: 'Amenities drive your nightly rate. Budget for the ones guests in your market will actually pay for.',
       lines: [
         { id: 'am8', name: 'Wellness equipment', basis: 'p', drivers: 'How many units get their own hot tub, and whether you build a shared wellness area with a sauna and cold plunge. The high end assumes a larger property with hot tubs at most units plus a fully outfitted shared area', range: { usd: [7500, 150000] } },
-        { id: 'am3', name: 'Bathhouse', basis: 'p', drivers: 'Size, number of fixtures, add-ons and finishes, built on site versus pre-fab. Our pre-fab turnkey bathhouses run $45,000 to $85,000 with delivery and installation', range: { usd: [45000, 100000] } },
-        { id: 'am4', name: 'Camp store', basis: 'p', drivers: 'Building size, new build versus existing structure, coolers and shelving. Our pre-fab turnkey camp store is $40,000 to $50,000 with delivery and installation', range: { usd: [40000, 75000] } },
+        { id: 'am3', name: 'Bathhouse', basis: 'p', drivers: 'Size, number of fixtures, add-ons and finishes, built on site versus pre-fab. Our pre-fab turnkey bathhouses run $45,000 to $85,000 installed. Shipping is extra', range: { usd: [45000, 100000], suffix: ', plus about $1,500 shipping' } },
+        { id: 'am4', name: 'Camp store', basis: 'p', drivers: 'Building size, new build versus existing structure, coolers and shelving. Our pre-fab turnkey camp store is $40,000 to $50,000 installed. Shipping is extra', range: { usd: [40000, 75000], suffix: ', plus about $1,500 shipping' } },
+        { id: 'am9', name: 'Community dome', basis: 'p', drivers: 'Dome size and what you put inside it. Get quotes for anything inside, like furniture, a kitchenette or heating', range: { usd: [20000, 30000], suffix: ', including the platform, shipping and delivery' } },
         { id: 'am5', name: 'Common areas and other', basis: 'p', drivers: 'Play area, fire pit and common grill areas, gathering spaces, common seating throughout the property, pavilions and event barns. Pavilions and event barns can range widely based on size and materials', range: { usd: [10000, 100000] } },
         { id: 'am6', name: 'Golf carts (guest, linen and utility)', basis: 'p', drivers: 'How many golf carts you need, which depends on the size of your property. A smaller site with fewer golf carts can come in under this range', range: { usd: [50000, 100000] }, fdd: true },
         { id: 'am7', name: 'Signage', basis: 'p', drivers: 'Entrance sign, wayfinding, local sign code, size of your site. Very custom, large-scale signage can push this to $100,000 or more', range: { usd: [10000, 20000] }, fdd: true } ] },
@@ -1004,7 +1005,6 @@ body:has(.mobile-total.on) { padding-bottom: 72px; }
     document.body.classList.add('has-budget');
     $('shareBar').hidden = !(ENDPOINT && state.id);
     $('savedNote').hidden = false;
-    $('whoText').textContent = state.name ? 'Budgets on this device belong to ' + state.name + '.' : '';
     setUrl();
     build();
     update();
@@ -1325,7 +1325,7 @@ body:has(.mobile-total.on) { padding-bottom: 72px; }
 
   // ---- Start fresh: clear this browser so someone who opened another person's link can use their own email ----
   $('startFresh').addEventListener('click', () => {
-    if (!confirm('Start fresh on this device?\n\nThis clears the budgets stored in this browser. Nothing is deleted: every budget stays saved, and you can get yours back with “Email me my link.”')) return;
+    if (!confirm('Start over on this device?\n\nThis clears the budgets stored in this browser. Nothing is deleted: every budget stays saved, and you can get yours back with “Email me my link.”')) return;
     flushSave();
     const t0 = Date.now();
     (function wait() {

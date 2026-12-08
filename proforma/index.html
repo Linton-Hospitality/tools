@@ -246,7 +246,7 @@ const YRS=3,ALOS=2.2;// average nights per stay, used to turn per-stay costs int
 const D={om:5,oy:2027,units:0,a1:0,a2:0,a3:0,o1:0,o2:0,o3:0,anc:0,
  m1:0,m2:0,m3:0,m4:0,m5:0,m6:0,m7:0,m8:0,m9:0,m10:0,m11:0,m12:0,
  roy:7,brand:3,fees:3.5,rm1:0,rm2:0,rm3:0,util:0,mkt1:0,mkt2:0,mkt3:0,res:0,hk:0,lau:0,
- sh:0,sw:0,gm:0,ins:0,tax:0,tech:8400,cc:40,acct:0,lic:0,soft:0,resv:0,amen:0,cogs:0,expg:3,cost:0,eq:0,rate:0,am:0,io:0,mode:'fr'};
+ sh:0,sw:0,gm:0,ins:0,tax:0,tech:8400,cc:40,acct:0,lic:0,soft:0,resv:0,amen:0,cogs:0,expg:3,cost:0,eq:0,rate:0,am:0,io:0,lp:0,mode:'fr'};
 // Groups -> sections -> fields. Field: [key,label,unit,note,flag]. A section marked 'under' stacks under the one before it.
 const G=[
  ['Revenue','rev',[
@@ -258,8 +258,8 @@ const G=[
   ['Per stay',[['hk','Housekeeping','$','Cleaner labor and supplies to turn over one stay.'],['lau','Laundry','$','Linens and towels for one stay.']]],
   ['Fixed',[['STAFF'],['gm','General manager','$','If you plan to hire a GM, enter the yearly salary plus payroll taxes and benefits. Leave blank if you will run the property yourself.','m'],['ins','Insurance','$','Get a quote from your insurance broker.','m'],['tax','Property tax','$','Depends on your county. Ask the assessor how the land and improvements will be taxed.','m'],['tech','Ferncrest tech fee','$','Reservation system, booking engine and guest software.','m'],['cc','Ferncrest call center, per unit per month','$','Covers guest communications and reservations. Multiplied by your number of units.','cc'],['soft','Booking and property software','$','Reservation system, booking engine and channel tools. Yearly cost.','m'],['resv','Reservations and guest communications','$','Staff or an answering service for calls, messages and bookings. Yearly cost.','m'],['acct','Accounting and professional fees','$','Bookkeeping, tax prep and legal.','m'],['lic','Licenses and permits','$','Business license, lodging or short-term rental registration, and health or fire permits. Yearly cost.','m'],['expg','Annual cost increase','%','General inflation on costs each year.']],'under']]],
  ['Financing','fin',[
-  ['Loan',[['cost','Total project cost','$','Use the total from the Budget Planner.'],['eq','Equity / down payment','%'],['rate','Interest rate','%','From your lender\'s term sheet.',0.25]]],
-  ['Terms',[['am','Amortization','yrs','From your lender\'s term sheet.'],['io','Interest-only period','mo','Months of interest-only payments after opening.']]]]]
+  ['Loan',[['cost','Total project cost','$','Use the total from the Budget Planner. If your land has its own loan, leave the land out of this total so it isn\'t financed twice.'],['eq','Equity / down payment','%'],['rate','Interest rate','%','From your lender\'s term sheet.',0.25]]],
+  ['Terms',[['am','Amortization','yrs','From your lender\'s term sheet.'],['io','Interest-only period','mo','Months of interest-only payments after opening.'],['lp','Land loan payment, per month','$','If you have a mortgage on the land, enter your monthly payment. It counts as debt service, so it lowers debt coverage and cash flow.']]]]]
 ];
 const fieldsOf=g=>g[2].flatMap(c=>c[1]);
 // Seasonal shape used to spread a yearly average across months (relative, not a level)
@@ -276,7 +276,7 @@ const staffAnnual=v=>v.sh*52*v.sw;
 const ccAnnual=v=>v.units*v.cc*12;
 const fixedSum=v=>staffAnnual(v)+v.gm+v.ins+v.tax+v.tech+ccAnnual(v)+v.soft+v.resv+v.acct+v.lic;
 const ioPay=v=>v.cost*(1-v.eq/100)*v.rate/1200;
-const dsAt=(v,idx)=>idx<v.io?ioPay(v):pmt(v);
+const dsAt=(v,idx)=>(idx<v.io?ioPay(v):pmt(v))+(v.lp||0);// project loan plus any land loan
 function pmt(v){const loan=v.cost*(1-v.eq/100),r=v.rate/1200,n=v.am*12;if(loan<=0||n<=0)return 0;return r?loan*r/(1-(1+r)**-n):loan/n}
 const dim=(y,m)=>new Date(y,m+1,0).getDate();
 const y1avg=v=>DAYS.reduce((a,d,j)=>a+d*v['m'+(j+1)],0)/36500;
@@ -378,7 +378,7 @@ async function buildWB(ExcelJS,v,fnotes){
   ['Fixed costs','fixed',MONEY,(c,j,i)=>`(${ref.staff}+${ref.gm}+${ref.ins}+${ref.tax}+${ref.tech}+${ref.ccA}+${ref.soft}+${ref.resv}+${ref.acct}+${ref.lic})*${g(i)}/12`],
   ['Total operating costs','opex',MONEY,c=>`SUM(${c}@FC:${c}@fixed)`,null,1],
   ['Net operating income','noi',MONEY,c=>`${c}@rev-${c}@opex`,null,1],
-  ['Debt service','ds',MONEY,(c,j,i)=>`IF(${i*12+j}<${ref.io},${ref.iopay},${ref.pmt})`],
+  ['Debt service','ds',MONEY,(c,j,i)=>`IF(${i*12+j}<${ref.io},${ref.iopay},${ref.pmt})+${ref.lp}`],
   ['Replacement reserve','reserve',MONEY,c=>`${c}@rev*${ref.res}`],
   ['Cash flow after debt','cf',MONEY,c=>`${c}@noi-${c}@ds-${c}@reserve`,null,1],
   ['Cumulative cash flow','cum',MONEY,(c,j,i)=>j?`${L(j-1)}@cum+${c}@cf`:(i?`'Year ${i}'!M@cum+B@cf`:'B@cf'),()=>'M@cum']

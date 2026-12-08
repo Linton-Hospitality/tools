@@ -31,7 +31,9 @@ header h1{font-size:clamp(28px,4vw,36px);color:#FFF8E7}
 .logo-chip:focus-visible,.back:focus-visible{outline:2px solid #FFF8E7;outline-offset:3px}
 header p{margin:8px 0 0;max-width:62ch;color:#d8dcc8;font-size:15px}
 .grid{display:block}
-body.gated [data-tool]{display:none!important}
+/* Before sign-in: the inputs show under the start form as a locked preview that fades out; everything else stays hidden */
+body.gated [data-tool]:not(#inputs){display:none!important}
+body.gated #inputs{margin-top:20px;max-height:480px;overflow:hidden;pointer-events:none;user-select:none;-webkit-mask-image:linear-gradient(#000 20%,transparent 95%);mask-image:linear-gradient(#000 20%,transparent 95%)}
 .start{max-width:640px;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:24px;display:grid;gap:14px}
 .start[hidden],[hidden]{display:none!important}
 .start h2{margin:0}.start p{margin:0;font-size:15px}.start .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -591,8 +593,10 @@ function doSave(){if(saving){again=true;return}saving=true;
   .catch(()=>note('Couldn’t save just now. Your numbers are kept on this device and will save with your next change.'))
   .finally(()=>{saving=false;if(again){again=false;doSave()}})}
 function showWho(){ $('acct').textContent=acct&&acct.email?'Signed in as '+(acct.name?acct.name+', ':'')+acct.email+'.':'' }
-function showTool(){document.body.classList.remove('gated');$('start').hidden=true;$('loading').hidden=true;showWho();buildInputs();render()}
-function showStart(msg){document.body.classList.add('gated');$('loading').hidden=true;$('start').hidden=false;$('hnote').hidden=true;
+// Lock the preview so it can't be clicked, tabbed into or read out until they sign in.
+const lockPreview=on=>{const i=$('inputs');i.inert=on;if(on)i.setAttribute('aria-hidden','true');else i.removeAttribute('aria-hidden')};
+function showTool(){document.body.classList.remove('gated');lockPreview(false);$('start').hidden=true;$('loading').hidden=true;showWho();buildInputs();render()}
+function showStart(msg){document.body.classList.add('gated');lockPreview(true);$('loading').hidden=true;$('start').hidden=false;$('hnote').hidden=true;
  const pl=readJSON(PLANNER_KEY)||{};$('sName').value=(acct&&acct.name)||pl.name||'';$('sEmail').value=(acct&&acct.email)||pl.email||'';
  $('sErr').hidden=!msg;$('sErr').textContent=msg||''}
 function budgetHint(){const el=$('bhint');if(!el)return;const h=readJSON(HANDOFF),list=[];const seen={};
@@ -601,7 +605,7 @@ function budgetHint(){const el=$('bhint');if(!el)return;const h=readJSON(HANDOFF
  el.onclick=e=>{const t=e.target.closest('[data-bi]');if(!t)return;const b=list.filter(b=>Math.round(b.total)!==Math.round(V.cost))[+t.dataset.bi];
   V.cost=Math.round(b.total);if(b.id)V.budget=b.id;$('cost').value=V.cost;store.set(KEY,JSON.stringify(V));render();queueSave()}}
 function openPF(id,key){
- document.body.classList.add('gated');$('start').hidden=true;$('loading').hidden=false;
+ document.body.classList.add('gated');lockPreview(true);$('start').hidden=true;$('loading').hidden=false;
  api({action:'pf_load',id,key:key||''}).then(res=>{
   if(!res.ok){setAcct(null);return showStart('We couldn’t find a pro forma for that link. Start a new one below, or have your links emailed to you.')}
   V={...D,...(res.state||{})};store.set(KEY,JSON.stringify(V));

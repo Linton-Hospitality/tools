@@ -122,7 +122,7 @@ td.neg{color:var(--amber)}
 .g{background:var(--good)}.w{background:var(--warn)}.b{background:var(--bad)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .tabs button{background:transparent;color:var(--ink);border-color:var(--rule)}
-.modebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:14px;font-size:14px;color:var(--head)}.modebar small{width:100%}.modebar .tabs{margin:0}
+.modebar{margin:0 20px 6px;font-size:13px;color:var(--muted)}.modebar button{all:unset;cursor:pointer;color:var(--mid);text-decoration:underline;font-size:13px}.modebar button:focus-visible{outline:2px solid var(--mid);outline-offset:2px}
 .tabs button[aria-pressed=true],.tabs button[aria-selected=true]{background:var(--forest);color:#FFF8E7;border-color:var(--forest)}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
 button{font:600 14px Inter,sans-serif;letter-spacing:.7px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--forest);background:var(--forest);color:#FFF8E7;cursor:pointer}
@@ -467,9 +467,11 @@ const R1={
 };
 const SECNOTE={'Per stay':`The cost to service one stay. The model assumes an average stay of ${ALOS} nights.`};
 const sec=([n,fs])=>`<h3>${n}${SECNOTE[n]?tip('sec_'+n,SECNOTE[n]):''}</h3>${fs.filter(f=>shown(V,f[0])).map(f=>R1[f[0]]?R1[f[0]]():field(...f)).join('')}`;
+// Small line at the top of Operating costs. Franchise is the default; independents switch here.
+const modeLine=()=>`<p class="modebar">${V.mode==='ind'?'Independent: no Ferncrest fees. <button type="button" data-mode="fr">Use Ferncrest franchise fees</button>':'Includes Ferncrest franchise fees. Not a Ferncrest franchisee? <button type="button" data-mode="ind">Use independent costs</button>'}</p>`;
 function buildInputs(){
- $('inputs').innerHTML=`<div class="modebar"><span>Running this as</span><div class="tabs seg" id="modes">${[['fr','Ferncrest franchise'],['ind','Independent']].map(([m,l])=>`<button type="button" data-mode="${m}" aria-pressed="${V.mode===m}">${l}</button>`).join('')}</div><small>${V.mode==='ind'?'Royalty, brand fund, tech fee and call center are removed. Enter your own software and reservations costs under Fixed.':'Includes the Ferncrest royalty, brand fund, tech fee and call center. Choose Independent if you are not a Ferncrest franchisee.'}</small></div>`+G.map(g=>{const cols=[];g[2].forEach(sc=>sc[2]==='under'&&cols.length?cols[cols.length-1].push(sc):cols.push([sc]));
- return `<details class="grp ${g[1]}" open><summary>${g[0]}${g[0]==='Operating costs'?``:''}</summary><div class="cols cols${cols.length}">${cols.map(c=>`<div class="col">${c.map(sec).join('')}</div>`).join('')}</div></details>`}).join('');
+ $('inputs').innerHTML=G.map(g=>{const cols=[];g[2].forEach(sc=>sc[2]==='under'&&cols.length?cols[cols.length-1].push(sc):cols.push([sc]));
+ return `<details class="grp ${g[1]}" open><summary>${g[0]}</summary>${g[1]==='cost'?modeLine():''}<div class="cols cols${cols.length}">${cols.map(c=>`<div class="col">${c.map(sec).join('')}</div>`).join('')}</div></details>`}).join('');
  document.querySelectorAll('#inputs select#om').forEach(x=>x.value=V.om);
  const hn=$('hnote');hn.hidden=false;
  if(who)hn.textContent='Showing Ferncrest notes in the (i) icons.';

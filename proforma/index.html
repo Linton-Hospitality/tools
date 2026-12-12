@@ -442,7 +442,7 @@ const x2=n=>isFinite(n)?n.toFixed(2)+'x':'n/a';
 const kfmt=v=>Math.abs(v)>=1e6?(v<0?'-':'')+'$'+(Math.abs(v)/1e6).toFixed(1)+'M':(v<0?'-':'')+'$'+Math.round(Math.abs(v)/1e3)+'K';
 const show=id=>V[id]?V[id]:'';
 // Saving, emailed links and franchisee notes all go through the same Apps Script as the Budget Planner.
-// Notes come back only when the pro forma was opened from the emailed link (?p=id&k=key) and the email is on the Franchisees tab.
+// Notes come back only with the pro forma's key (from the emailed link ?p=id&k=key, or kept by the browser that started it) and when the email is on the Franchisees tab.
 const API='https://script.google.com/macros/s/AKfycbxtXmTuDc-A-q1qHeTMzTMC-tB3sZyHmbte6W5ARAMJc9TbiF93JveC6yImMYXbeF4Z_Q/exec';
 const ACCT='fc-pf-acct',HANDOFF='fc-budget-handoff',PLANNER_KEY='ferncrest-budget-v3',HEX=/^[a-f0-9]{32}$/;
 const api=body=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
@@ -604,9 +604,9 @@ function budgetHint(){const el=$('bhint');if(!el)return;const h=readJSON(HANDOFF
  el.innerHTML=list.filter(b=>Math.round(b.total)!==Math.round(V.cost)).slice(0,3).map((b,i)=>`<button type="button" data-bi="${i}">Use budget total${b.prop?' for '+esc(b.prop):''}: ${money(b.total)}</button>`).join('');
  el.onclick=e=>{const t=e.target.closest('[data-bi]');if(!t)return;const b=list.filter(b=>Math.round(b.total)!==Math.round(V.cost))[+t.dataset.bi];
   V.cost=Math.round(b.total);if(b.id)V.budget=b.id;$('cost').value=V.cost;store.set(KEY,JSON.stringify(V));render();queueSave()}}
-function openPF(id,key){
+function openPF(id,key,link){
  document.body.classList.add('gated');lockPreview(true);$('start').hidden=true;$('loading').hidden=false;
- api({action:'pf_load',id,key:key||''}).then(res=>{
+ api({action:'pf_load',id,key:key||'',link:link?1:0}).then(res=>{
   if(!res.ok){setAcct(null);return showStart('We couldn’t find a pro forma for that link. Start a new one below, or have your links emailed to you.')}
   V={...D,...(res.state||{})};store.set(KEY,JSON.stringify(V));
   verified=!!res.verified;budgets=res.budgets||[];FN=res.notes||{};who=res.notes?res.name:null;
@@ -625,7 +625,8 @@ $('start').addEventListener('submit',e=>{e.preventDefault();
  const b=$('sGo');b.disabled=true;b.textContent='Starting…';$('sErr').hidden=true;
  api({action:'pf_create',name,email,state:V,summary:summary(),budget:V.budget||'',prop:(h&&h.prop)||''}).then(res=>{
   if(!res.ok||!HEX.test(res.id||''))throw new Error(res.error);
-  setAcct({id:res.id,key:'',name,email});store.set(KEY,JSON.stringify(V));
+  const k=HEX.test(res.key||'')?res.key:'';verified=!!k;budgets=res.budgets||[];FN=res.notes||{};who=res.notes?name:null;
+  setAcct({id:res.id,key:k,name,email});store.set(KEY,JSON.stringify(V));
   try{history.replaceState(null,'','?p='+res.id)}catch(e){}
   showTool();note('We emailed your private link to '+email+'. Your numbers save automatically.')
  }).catch(()=>err('We couldn’t start your pro forma just now. Check your connection and try again.'))
@@ -638,7 +639,7 @@ $('links').addEventListener('click',()=>{if(acct&&acct.email)sendLinks(acct.emai
 $('out').addEventListener('click',()=>{if(!confirm('Start over on this device?\n\nThis clears the pro forma stored in this browser. Nothing is deleted: it stays saved, and you can get its link by email any time.'))return;
  setAcct(null);store.set(KEY,'');location.href=location.pathname});
 {const q=new URLSearchParams(location.search),qp=(q.get('p')||'').toLowerCase(),qk=(q.get('k')||'').toLowerCase();
- if(HEX.test(qp))openPF(qp,HEX.test(qk)?qk:(acct&&acct.id===qp?acct.key:''));
+ if(HEX.test(qp))openPF(qp,HEX.test(qk)?qk:(acct&&acct.id===qp?acct.key:''),HEX.test(qk));
  else if(acct&&HEX.test(acct.id||''))openPF(acct.id,acct.key);
  else showStart('');}
 }
